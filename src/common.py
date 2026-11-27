@@ -17,11 +17,15 @@ for c in ['Extremely_Loud', 'Koi_Fish', 'Blip', 'Scattered_Light', 'Blip_Low_Fre
 for c in ['Tomte', 'Repeating_Blips', 'Fast_Scattering']: GROUP[c] = '2 other in-band'
 for c in ['Low_Frequency_Burst', 'Low_Frequency_Lines']: GROUP[c] = '3 low-frequency (below our band)'
 
-
 def load_split(name):
     """pictures (N,128,128) float32 and the table of times/labels for one part of the dataset"""
     X = np.load(DATASET / f'X_{name}.npy').astype(np.float32)
     M = pd.read_csv(DATASET / f'meta_{name}.csv')
+    if len(X) > len(M):
+        # the Colab build wrote the validation glitch pictures at the END of X_val.npy; the meta file lists only the quiet ones
+        print(f'note: X_{name}.npy has {len(X)} pictures but meta has {len(M)} rows; keeping the first {len(M)}')
+        X = X[:len(M)]
+    assert len(X) == len(M), f'{name}: {len(X)} pictures vs {len(M)} meta rows'
     return X, M
 
 
