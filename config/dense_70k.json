@@ -1,0 +1,10 @@
+{
+ "name": "dense_70k",
+ "hidden": [128, 64],
+ "code": 16,
+ "lr": 0.001,
+ "batch": 1024,
+ "epochs": 60,
+ "patience": 5,
+ "seed": 0
+}
