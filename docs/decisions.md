@@ -6,3 +6,4 @@
 
 2026-11-30: LSTM autoencoder (52,625 parameters) did not train: loss stuck at about 0.797 (the level of predicting zeros) for 3 epochs at 65 s per epoch. Stopped, not logged.
 2026-11-30: GWAK 2.0 repo read (README and training README only): contrastive learning plus flow model, two detectors, O4 MDC data. Full pipeline not run: needs two detectors and a different setup.
+2026-11-30: conv1d autoencoder (91,617 parameters) validation main in-band AUROC 0.95/0.96, same as dense; model type does not change detection. Model tuning stopped. Final models: dense_173k, conv1d_c16, cnn_z64_lr1e-3, plus simple picture score and strain energy control.
