@@ -1,2 +1,4 @@
 2026-11-27: stopped CNN tuning. code 16/64 and 3.2M-parameter models all give validation main in-band AUROC 0.88 vs 0.91 simple score; score variants (squared, top-100) did not help.
 
+2026-11-27: stopped CNN tuning. code 16/64 and 3.2M-parameter models all give validation main in-band AUROC 0.88 vs 0.91 simple score; score variants (squared, top-100) did not help.
+2026-11-30: stopped dense tuning. 70k to 504k parameters and code 8/16/32 all give validation main in-band AUROC 0.95 to 0.97; differences are within noise for 93 glitches. Final models chosen before any test look: dense_173k and cnn_z64_lr1e-3, plus the simple picture score and the strain energy control.
