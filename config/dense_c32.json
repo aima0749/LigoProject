@@ -1,0 +1,1 @@
+{"name": "dense_c32", "hidden": [256, 128], "code": 32, "lr": 0.001, "batch": 1024, "epochs": 60, "patience": 5, "seed": 0}

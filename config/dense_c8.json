@@ -1,0 +1,1 @@
+{"name": "dense_c8", "hidden": [256, 128], "code": 8, "lr": 0.001, "batch": 1024, "epochs": 60, "patience": 5, "seed": 0}
