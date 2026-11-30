@@ -1,0 +1,1 @@
+{"name": "conv1d_c16", "model": "conv", "hidden": [128, 64], "code": 16, "lr": 0.001, "batch": 1024, "epochs": 40, "patience": 5, "seed": 0}

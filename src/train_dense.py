@@ -1,10 +1,11 @@
-r"""GWAK-style dense autoencoder on 200-sample slices of the cleaned strain (H1 only).
+r"""GWAK-style autoencoders on 200-sample slices of the cleaned strain (H1 only).
 
-    python src\train_dense.py config\dense_70k.json
+    python src\train_dense.py config\dense_173k.json
 
+The config's "model" key picks the network: "dense" (default), "conv" or "lstm".
 Validation only: this script never opens the test sets.
 """
-import copy, json, time
+import argparse, copy, json, time
 from pathlib import Path
 import numpy as np, pandas as pd, torch, torch.nn as nn
 
@@ -46,6 +47,56 @@ class DenseAE(nn.Module):
         return self.dec(self.enc(x))
 
 
+class Conv1dAE(nn.Module):
+    """1D convolutional autoencoder on a 200-sample slice (about 92,000 parameters)"""
+    def __init__(self, code=16):
+        super().__init__()
+        self.enc = nn.Sequential(
+            nn.Conv1d(1, 16, 7, 2, 3), nn.ReLU(),     # 200 -> 100
+            nn.Conv1d(16, 32, 7, 2, 3), nn.ReLU(),    # 100 -> 50
+            nn.Conv1d(32, 64, 7, 2, 3), nn.ReLU())    # 50 -> 25
+        self.fc1 = nn.Linear(64 * 25, code)
+        self.fc2 = nn.Linear(code, 64 * 25)
+        self.dec = nn.Sequential(
+            nn.ConvTranspose1d(64, 32, 8, 2, 3), nn.ReLU(),   # 25 -> 50
+            nn.ConvTranspose1d(32, 16, 8, 2, 3), nn.ReLU(),   # 50 -> 100
+            nn.ConvTranspose1d(16, 1, 8, 2, 3))               # 100 -> 200
+
+    def forward(self, x):                       # x: (B, 200)
+        h = self.enc(x.unsqueeze(1)).flatten(1)
+        z = self.fc1(h)
+        y = self.dec(self.fc2(z).view(-1, 64, 25))
+        return y.squeeze(1)
+
+
+class LSTMAE(nn.Module):
+    """recurrent autoencoder: an LSTM reads the 200 samples, the last state is squeezed to `code` numbers,
+    a second LSTM rebuilds the 200 samples from that code. (Did not train in our first try: loss stuck near 0.797.)"""
+    def __init__(self, hidden=64, code=16):
+        super().__init__()
+        self.enc = nn.LSTM(1, hidden, batch_first=True)
+        self.to_code = nn.Linear(hidden, code)
+        self.from_code = nn.Linear(code, hidden)
+        self.dec = nn.LSTM(hidden, hidden, batch_first=True)
+        self.out = nn.Linear(hidden, 1)
+
+    def forward(self, x):                      # x: (B, 200)
+        _, (h, _) = self.enc(x.unsqueeze(-1))
+        z = self.to_code(h[-1])
+        d = self.from_code(z).unsqueeze(1).repeat(1, x.shape[1], 1)
+        y, _ = self.dec(d)
+        return self.out(y).squeeze(-1)
+
+
+def build_model(cfg):
+    kind = cfg.get('model', 'dense')
+    if kind == 'lstm':
+        return LSTMAE(cfg['lstm_hidden'], cfg['code'])
+    if kind == 'conv':
+        return Conv1dAE(cfg['code'])
+    return DenseAE(tuple(cfg['hidden']), cfg['code'])
+
+
 @torch.no_grad()
 def slice_errors(model, S, dev, bs=4096):
     """mean absolute error of every slice: (N,81,200) -> (N,81)"""
@@ -63,7 +114,6 @@ def combine(E):
 
 
 def main():
-    import argparse
     ap = argparse.ArgumentParser(); ap.add_argument('config'); args = ap.parse_args()
     cfg = json.loads(Path(args.config).read_text())
     name, hidden, code = cfg['name'], tuple(cfg['hidden']), cfg['code']
@@ -81,9 +131,9 @@ def main():
     Ttr = torch.from_numpy(np.ascontiguousarray(Str.reshape(-1, SL))).to(dev)
     print('training slices:', len(Ttr))
 
-    model = DenseAE(hidden, code).to(dev)
+    model = build_model(cfg).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
-    print('parameters:', n_params)
+    print('model:', cfg.get('model', 'dense'), '| parameters:', n_params)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
 
     best, best_state, bad, hist, t0 = 1e9, None, 0, [], time.time()
@@ -129,8 +179,9 @@ def main():
     r = C.report('validation (quiet + validation glitches)', M_all, methods)
 
     row = dict(name=name, when=time.strftime('%Y-%m-%d %H:%M'), git_commit=commit, config_file=Path(args.config).name,
-               model='dense', hidden=str(hidden), code=code, lr=lr, batch=batch, seed=seed, params=n_params, device=dev,
-               epochs_run=len(hist), best_val_loss=round(best, 4), train_seconds=round(train_seconds), test_peeked=False)
+               model=cfg.get('model', 'dense'), hidden=str(hidden), code=code, lr=lr, batch=batch, seed=seed,
+               params=n_params, device=dev, epochs_run=len(hist), best_val_loss=round(best, 4),
+               train_seconds=round(train_seconds), test_peeked=False)
     for k in ('dense-max', 'dense-top5'):
         row['valg_main_auc_' + k.replace('-', '_')] = r[k]['main_auc']
     C.append_run_log(row)
