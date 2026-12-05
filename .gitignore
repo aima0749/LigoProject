@@ -1,5 +1,7 @@
 data/
-runs/
+runs/*
+!runs/run_log.csv
+.venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
