@@ -16,6 +16,7 @@ import final_eval as F
 FS, N = 4096, 16384
 SNRS = [0, 4, 6, 8, 10, 12, 15, 20, 30]
 N_INJ = 400
+BOOTSTRAPS = 1000
 SIGNALS = ['sg100', 'sg200', 'sg400', 'chirp']
 METHODS = ['energy-max', 'dense-max', 'conv-max', 'energy-top5', 'dense-top5', 'conv-top5']
 PERIODS = [('O3a', 'O3a'), ('O3b', 'O3b'), ('O4a', 'o4a'), ('O3b matched', 'o3b_matched')]
@@ -72,9 +73,10 @@ def strain_scores(W, ck, nets):
 def load_period(key):
     if key in ('O3a', 'O3b'):
         W, M = D.load_w({'O3a': 'test_o3a', 'O3b': 'test_o3b'}[key])
-        return W[(M.kind == 'quiet').values]
-    W, _ = D.load_w(key)
-    return W
+    else:
+        W, M = D.load_w(key)
+    keep = (M.kind == 'quiet').to_numpy()
+    return W[keep], M.loc[keep].reset_index(drop=True)
 
 
 def rho50(x, y):
@@ -98,18 +100,31 @@ print({m: round(t, 4) for m, t in thr.items()})
 
 rows = []
 for label, key in PERIODS:
-    if not (C.DATASET / f'W_{key}.npy').exists():
+    if not (C.DATASET / ('W_' + {'O3a': 'test_o3a', 'O3b': 'test_o3b'}.get(key, key) + '.npy')).exists():
         print('skipping', label, '(file not in the dataset folder yet)'); continue
-    Wq = load_period(key)
-    base = Wq[rng.choice(len(Wq), size=min(N_INJ, len(Wq)), replace=False)]
+    Wq, Mq = load_period(key)
+    picks = rng.choice(len(Wq), size=min(N_INJ, len(Wq)), replace=False)
+    base = Wq[picks]
+    gps = Mq.gps.to_numpy()[picks]
+    file_groups = np.floor(gps / 4096).astype(np.int64)
+    n_files = len(np.unique(file_groups))
+    draws = rng.integers(0, n_files, size=(BOOTSTRAPS, n_files))
+    _, inverse = np.unique(file_groups, return_inverse=True)
     for sig in SIGNALS:
         H = np.stack([unit_signal(sig, rng) for _ in range(len(base))]).astype(np.float32)
         for snr in SNRS:
-            sc = strain_scores(base + snr * sigma_w * H, ck, nets)
+            injected = (base + np.float32(snr * sigma_w) * H).astype(np.float32, copy=False)
+            sc = strain_scores(injected, ck, nets)
             for m in METHODS:
+                flags = sc[m] > thr[m]
+                n_by_file = np.bincount(inverse, minlength=n_files)
+                f_by_file = np.bincount(inverse, weights=flags.astype(float), minlength=n_files)
+                boot = f_by_file[draws].sum(axis=1) / n_by_file[draws].sum(axis=1)
+                lo, hi = np.percentile(boot, [2.5, 97.5])
                 rows.append(dict(period=label, signal=sig, snr=snr, method=m, n=len(base),
-                                 flagged=float((sc[m] > thr[m]).mean())))
-    print(label, 'done:', len(base), 'pieces per point')
+                                 n_source_files=n_files, flagged=float(flags.mean()),
+                                 flagged_lo=float(lo), flagged_hi=float(hi)))
+    print(label, 'done:', len(base), 'pieces per point across', n_files, 'source files')
 
 R = pd.DataFrame(rows)
 R.to_csv(C.RUNS / 'injection_results.csv', index=False)
@@ -128,6 +143,8 @@ for ax, sig in zip(axes.ravel(), SIGNALS):
     for (m, p), d in R[(R.signal == sig) & R.method.isin(col)].groupby(['method', 'period']):
         d = d.sort_values('snr')
         ax.plot(d.snr, 100 * d.flagged, color=col[m], ls=ls[p], label=f'{m} {p}')
+        ax.fill_between(d.snr, 100 * d.flagged_lo, 100 * d.flagged_hi,
+                        color=col[m], alpha=0.08)
     ax.set_title(sig); ax.set_xlabel('signal strength (SNR, approximate)'); ax.grid(alpha=0.3)
 axes[0, 0].set_ylabel('% of injections flagged'); axes[1, 0].set_ylabel('% of injections flagged')
 axes[0, 0].legend(fontsize=7)

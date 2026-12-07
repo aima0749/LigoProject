@@ -7,3 +7,6 @@ __pycache__/
 .ipynb_checkpoints/
 !runs/final_test_results.csv
 !runs/FINAL_TEST_DONE.txt
+!runs/injection_results.csv
+!runs/injection_curves.png
+!runs/o4_quiet_comparison.csv
