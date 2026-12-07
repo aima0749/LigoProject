@@ -10,3 +10,4 @@ __pycache__/
 !runs/injection_results.csv
 !runs/injection_curves.png
 !runs/o4_quiet_comparison.csv
+!runs/o4_alarm_reset.csv

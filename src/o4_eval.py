@@ -56,6 +56,27 @@ def cluster_bootstrap(scores, groups, threshold):
     return interval(far), interval(medians), k
 
 
+def leave_one_file_out_reset(scores, groups):
+    """Post-hoc quiet-only threshold check; each file is evaluated out of fold."""
+    files = np.unique(groups)
+    file_flags, learned_thresholds = [], []
+    for file_id in files:
+        calibration = groups != file_id
+        held_out = groups == file_id
+        threshold = float(np.percentile(scores[calibration], 99))
+        file_flags.append(float((scores[held_out] > threshold).mean()))
+        learned_thresholds.append(threshold)
+    file_flags = np.asarray(file_flags)
+    draws = rng.integers(0, len(files), size=(BOOTSTRAPS, len(files)))
+    lo, hi = interval(file_flags[draws].mean(axis=1))
+    return dict(reset_far=float(file_flags.mean()), reset_far_ci_low=float(lo),
+                reset_far_ci_high=float(hi),
+                reset_threshold_median=float(np.median(learned_thresholds)),
+                reset_threshold_min=float(np.min(learned_thresholds)),
+                reset_threshold_max=float(np.max(learned_thresholds)),
+                n_source_files=len(files))
+
+
 def main():
     ck, cnn, nets = F.load_frozen()
     Xv, Mv = C.load_split("val")
@@ -66,6 +87,7 @@ def main():
     print({name: round(thresholds[name], 4) for name in METHODS})
 
     rows = []
+    o4_reset_rows = []
     for label, split in SPLITS:
         X, W, M = quiet_rows(split)
         scores = F.score_all(X, W, ck, cnn, nets)
@@ -87,10 +109,25 @@ def main():
                   f"(95% file-cluster interval {100*lo:.1f}-{100*hi:.1f}%), "
                   f"median={median:.4f} ({med_lo:.4f}-{med_hi:.4f}), "
                   f"{n_files} source files")
+            if label == "O4a":
+                reset = leave_one_file_out_reset(s, groups)
+                o4_reset_rows.append(dict(period=label, method=name,
+                                          frozen_threshold=thresholds[name],
+                                          frozen_far=far, **reset))
 
     result = pd.DataFrame(rows)
     result.to_csv(C.RUNS / "o4_quiet_comparison.csv", index=False)
+    reset_result = pd.DataFrame(o4_reset_rows)
+    reset_result.to_csv(C.RUNS / "o4_alarm_reset.csv", index=False)
+    print("\nO4a post-hoc threshold reset (each file held out from calibration):")
+    for row in o4_reset_rows:
+        print(f"  {row['method']:12s} frozen FAR={100*row['frozen_far']:.1f}% -> "
+              f"held-out FAR={100*row['reset_far']:.1f}% "
+              f"(95% file bootstrap {100*row['reset_far_ci_low']:.1f}-"
+              f"{100*row['reset_far_ci_high']:.1f}%), "
+              f"reset threshold median={row['reset_threshold_median']:.4f}")
     print("\nSaved runs\\o4_quiet_comparison.csv")
+    print("Saved runs\\o4_alarm_reset.csv")
     print("Intervals resample approximate 4096-second source files (GPS-derived IDs).")
     print("No O4 glitch detection metric is calculated: O4 labels are unavailable.")
 
