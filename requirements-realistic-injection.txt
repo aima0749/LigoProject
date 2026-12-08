@@ -1,0 +1,4 @@
+# Additional packages for src/inject_realistic.py; base project dependencies
+# (NumPy, SciPy, pandas, matplotlib, requests, and PyTorch) are installed separately.
+ripplegw>=0.5.1
+astropy>=8.0.3

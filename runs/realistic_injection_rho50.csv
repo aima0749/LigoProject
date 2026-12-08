@@ -1,0 +1,37 @@
+period,waveform,method,rho50
+O3b matched,BBH_10_35_by_8_25,conv-max,17.755102040816325
+O3b matched,BBH_10_35_by_8_25,conv-top5,25.057471264367816
+O3b matched,BBH_10_35_by_8_25,dense-max,16.42857142857143
+O3b matched,BBH_10_35_by_8_25,dense-top5,23.537414965986393
+O3b matched,BBH_10_35_by_8_25,energy-max,26.174496644295303
+O3b matched,BBH_10_35_by_8_25,energy-top5,
+O3b matched,BNS_1p2_2p0_NRTidal,conv-max,
+O3b matched,BNS_1p2_2p0_NRTidal,conv-top5,
+O3b matched,BNS_1p2_2p0_NRTidal,dense-max,
+O3b matched,BNS_1p2_2p0_NRTidal,dense-top5,
+O3b matched,BNS_1p2_2p0_NRTidal,energy-max,
+O3b matched,BNS_1p2_2p0_NRTidal,energy-top5,
+O3b matched,NSBH_5_10_by_1p2_2,conv-max,29.263157894736842
+O3b matched,NSBH_5_10_by_1p2_2,conv-top5,
+O3b matched,NSBH_5_10_by_1p2_2,dense-max,28.75
+O3b matched,NSBH_5_10_by_1p2_2,dense-top5,
+O3b matched,NSBH_5_10_by_1p2_2,energy-max,
+O3b matched,NSBH_5_10_by_1p2_2,energy-top5,
+O4a,BBH_10_35_by_8_25,conv-max,16.88888888888889
+O4a,BBH_10_35_by_8_25,conv-top5,23.181818181818183
+O4a,BBH_10_35_by_8_25,dense-max,15.256410256410257
+O4a,BBH_10_35_by_8_25,dense-top5,19.0
+O4a,BBH_10_35_by_8_25,energy-max,25.695364238410598
+O4a,BBH_10_35_by_8_25,energy-top5,
+O4a,BNS_1p2_2p0_NRTidal,conv-max,27.326732673267326
+O4a,BNS_1p2_2p0_NRTidal,conv-top5,
+O4a,BNS_1p2_2p0_NRTidal,dense-max,26.470588235294116
+O4a,BNS_1p2_2p0_NRTidal,dense-top5,28.333333333333332
+O4a,BNS_1p2_2p0_NRTidal,energy-max,
+O4a,BNS_1p2_2p0_NRTidal,energy-top5,
+O4a,NSBH_5_10_by_1p2_2,conv-max,25.725806451612904
+O4a,NSBH_5_10_by_1p2_2,conv-top5,
+O4a,NSBH_5_10_by_1p2_2,dense-max,24.655172413793103
+O4a,NSBH_5_10_by_1p2_2,dense-top5,26.86046511627907
+O4a,NSBH_5_10_by_1p2_2,energy-max,
+O4a,NSBH_5_10_by_1p2_2,energy-top5,

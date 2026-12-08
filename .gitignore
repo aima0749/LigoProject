@@ -11,3 +11,7 @@ __pycache__/
 !runs/injection_curves.png
 !runs/o4_quiet_comparison.csv
 !runs/o4_alarm_reset.csv
+!runs/realistic_injection_results.csv
+!runs/realistic_injection_curves.png
+!runs/realistic_injection_manifest.csv
+!runs/realistic_injection_rho50.csv
