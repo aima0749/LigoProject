@@ -1,0 +1,4 @@
+# Optional dependencies used by the original Google Colab data-preparation notebooks.
+# The notebooks also require Colab (google.colab) or manual replacement of the Drive setup.
+gwpy
+gwosc
