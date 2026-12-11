@@ -6,7 +6,7 @@ This project explores whether reconstruction-error and simple baseline scores ca
 
 It is not a production alert system, a validated gravitational-wave search, or evidence for a real astrophysical detection. The model output is an anomaly score. The final evaluation measures ranking and threshold behavior on the specific prepared data and labels described here.
 
-**Project status:** code, frozen-model evaluation, recorded outputs, and handoff documentation are in place. The planned next research step is fine tuning, with any choices made only from training/validation data. The final O3 test has already been inspected, so it must remain an audit/reporting set rather than a tuning set. A fresh independent labeled test set would be needed for a clean post-tuning performance claim.
+**Project status:** code, frozen-model evaluation, recorded outputs, and handoff documentation are in place. The models and thresholds are frozen. Fine tuning is only an optional future-work idea (not part of this submission); any such choices would have to be made from training/validation data only. The final O3 test has already been inspected, so it must remain an audit/reporting set rather than a tuning set. A fresh independent labeled test set would be needed for a clean post-tuning performance claim.
 
 ## 2. Data, provenance, and preparation
 
@@ -105,6 +105,15 @@ This post-hoc pilot generates BNS, NSBH, and BBH waveform polarizations using Ri
 
 This is not raw-strain injection followed by file-specific PSD estimation and re-whitening. The ASD curves represent each observing period, rather than each source file, and the reported signal strength is a time-domain whitened-SNR proxy normalized to the individual window RMS, not an optimal matched-filter SNR. The pilot covers five file groups per period, so its percentages and file-cluster intervals are exploratory. A high simulated-signal flagging rate is not a real detection or a calibrated astrophysical sensitivity claim.
 
+Reading the results (200 pieces and 5 source files per period; numbers from `runs/realistic_injection_results.csv`):
+
+- **Always compare with the zero-signal row (SNR 0).** At SNR 0 nothing is injected, so that row is the false-alarm rate of the subset. For dense-max it is 4% on matched O3b and 12% on O4a (target about 1%); conv-max 3% and 5%; energy-max 0% and 1%. A flagged fraction near these values at low SNR is false alarms, not detection.
+- **BBH:** at SNR 30, dense-max and conv-max flag 99-100% in both periods, energy-max 78% (O3b matched) and 82% (O4a). Half of the BBH injections are flagged (rho50) at SNR about 15-18 for dense-max/conv-max and about 26 for energy-max.
+- **NSBH and BNS:** much weaker. At SNR 30, dense-max flags about 56% / 81% (NSBH) and 18% / 65% (BNS) for matched O3b / O4a. The O4a values include its higher false-alarm baseline. Top-5 scores and the energy control mostly stay near their baseline.
+- **Why long signals look weak:** the models score 50 ms slices (maximum or top 5), and a 4 s piece shows only the final part of a long BNS inspiral, so energy is spread over many slices. This reflects the scoring rule as well as the physics.
+- **SNR scale:** amplitude = SNR x the piece's standard deviation (about 0.6), applied to a unit-norm whitened template. It is not the same scale as the sine-Gaussian test in `inject_test.py` (which uses 0.88), so do not overlay the two. Distance is not modelled.
+- `runs/realistic_injection_params.csv` (written by newer runs) lists the sampled parameters of every injection.
+
 The ASD text files are downloaded/cached under `data/ligo/representative_asd/` and ignored by Git. The script contains their source URLs and downloads them when absent. The additional Python dependencies are listed in `requirements-realistic-injection.txt`.
 
 ## 6. Script guide and commands
@@ -141,9 +150,9 @@ python -m pip install -r requirements-realistic-injection.txt
 
 Some post-hoc scripts overwrite their named CSV/plot outputs when rerun. Preserve copies if you need to compare a new run with the tracked result. Model training writes the checkpoint under the config’s name and can overwrite local checkpoints; use a new run name when experimenting.
 
-## 7. Fine-tuning plan (the next project task)
+## 7. Optional future work: fine tuning (not part of this submission)
 
-The original model-selection notes stopped broad architecture searches because the tested variants did not show a reliable improvement over strong simple baselines. Fine tuning should now be narrow, predeclared, and validation-only:
+The original model-selection notes stopped broad architecture searches because the tested variants did not show a reliable improvement over strong simple baselines. If fine tuning is ever attempted, it should be narrow, predeclared, and validation-only:
 
 1. Preserve the existing frozen model checkpoints, final CSV, final-test marker, and thresholds as the reference snapshot.
 2. Choose one scientific change at a time (for example, training duration/learning rate, latent size, or a validation-selected aggregation/score). Avoid a broad search on the small glitch validation set.
@@ -152,8 +161,8 @@ The original model-selection notes stopped broad architecture searches because t
 5. Compare against `simple` and `energy-max` controls, not just against the other autoencoders. Report class-level results, false alarms, and uncertainty, not AUROC alone.
 6. Once the selected version is finalized, a genuinely independent labeled dataset or future unseen observing period is needed for a clean performance evaluation. The existing O3 test result is already known and cannot serve as an untouched test for the updated model.
 
-Fine tuning is the next planned model task, not a license to alter the frozen headline evaluation. The project may also need separate operational/scientific work if the goal later expands to real-time alerting or astrophysical search sensitivity.
+Fine tuning is optional future work, not a license to alter the frozen headline evaluation. The project may also need separate operational/scientific work if the goal later expands to real-time alerting or astrophysical search sensitivity.
 
 ## 8. Decision log
 
-`docs/decisions.md` records prior model-selection outcomes and the post-hoc CBC pilot disclosure. Key conclusions include: CNN variants did not outperform the simpler reference; dense and conv models were similar on validation; a Gaussian density score on latent codes underperformed reconstruction error; the first LSTM trial failed to train; and complete GWAK-2-style reproduction was outside this single-detector setup. Treat those as the recorded experiment history rather than assumptions that prohibit a clearly motivated, validation-only fine-tuning experiment.
+`docs/decisions.md` records prior model-selection outcomes and the post-hoc CBC pilot disclosure. Key conclusions include: CNN variants did not outperform the simpler reference; dense and conv models were similar on validation; a Gaussian density score on latent codes underperformed reconstruction error; the first LSTM trial failed to train; and complete GWAK-2-style reproduction was outside this single-detector setup. Treat those as the recorded experiment history rather than assumptions.
