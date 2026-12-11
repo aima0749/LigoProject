@@ -15,3 +15,13 @@ __pycache__/
 !runs/realistic_injection_curves.png
 !runs/realistic_injection_manifest.csv
 !runs/realistic_injection_rho50.csv
+!runs/realistic_injection_params.csv
+!runs/drift_analysis_output.txt
+!runs/seed_check.csv
+!runs/adapt_o4a_results.csv
+!runs/adapted_injection_results.csv
+!runs/run_all_log.txt
+!runs/report_tables/
+!runs/figures/
+!runs/report_tables/**
+!runs/figures/**

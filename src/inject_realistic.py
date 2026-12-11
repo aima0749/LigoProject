@@ -7,6 +7,12 @@ and validation thresholds are unchanged.
 
     python src\inject_realistic.py
 
+SNR definition (a PROXY, not a matched-filter SNR): each unit-norm whitened
+template is multiplied by snr * (standard deviation of that quiet piece), then
+added to the piece. The same injection is reused at every SNR and every method.
+Distance is not modelled: loudness is set by the SNR, only the SHAPE is physical.
+SNR 0 means no injection, so its rows are the zero-signal false-alarm rate.
+
 The waveform uses a representative period ASD rather than each source file's
 raw PSD. This avoids multi-gigabyte raw downloads while keeping a measured,
 frequency-dependent H1 noise curve. Results remain a post-hoc simulated-signal
@@ -49,6 +55,8 @@ RESULT_CSV = C.RUNS / "realistic_injection_results.csv"
 PLOT_PATH = C.RUNS / "realistic_injection_curves.png"
 MANIFEST = C.RUNS / "realistic_injection_manifest.csv"
 RHO50_CSV = C.RUNS / "realistic_injection_rho50.csv"
+PARAMS_CSV = C.RUNS / "realistic_injection_params.csv"   # one row per injection (audit trail)
+PARAM_ROWS: list[dict] = []
 rng = np.random.default_rng(SEED)
 ASD_URLS = {
     "O3b matched": "https://dcc.ligo-wa.caltech.edu/public/0204/G2502630/001/h1O3b_200319_0315_0414_asd.txt",
@@ -181,7 +189,8 @@ def waveform_piece(family: str, gps: float, freqs_asd: np.ndarray,
     detector[active] = fp * hp + fc * hx
 
     # Convert physical frequency-domain strain to the time domain, whiten with
-    # the source file's measured one-sided PSD, and apply the dataset's band.
+    # the REPRESENTATIVE period ASD (not this piece's own PSD), and apply the
+    # dataset's band.
     asd_long = np.interp(f, freqs_asd, asd)
     z_fd = detector / asd_long
     z_long = np.fft.irfft(z_fd, n=NLONG)
@@ -216,7 +225,7 @@ def score_period(label: str, split: str) -> tuple[list[dict], list[dict]]:
     print(f"\n{label}: {len(Wq)} quiet pieces across {len(starts)} selected source files")
 
     ff, asd, asd_manifest = load_representative_asd(label)
-    manifest_rows = [dict(**asd_manifest, n_background_files=len(starts),
+    manifest_rows = [dict(**asd_manifest, analysis_window_seconds=N/FS, n_background_files=len(starts),
                           background_files_gps=";".join(map(str, starts)))]
 
     local_rng = np.random.default_rng(SEED + (1 if label == "O4a" else 2))
@@ -227,10 +236,12 @@ def score_period(label: str, split: str) -> tuple[list[dict], list[dict]]:
         # evaluated across every SNR and frozen scoring method.
         templates, infos = [], []
         for row in range(len(Wq)):
-            file_id = int(file_ids[row])
             tpl, info = waveform_piece(family, float(Mq.gps.iloc[row]), ff, asd, local_rng)
             templates.append(tpl)
             infos.append(info)
+            PARAM_ROWS.append(dict(period=label, piece_index=row,
+                                   piece_gps=float(Mq.gps.iloc[row]),
+                                   source_file_start=int(file_ids[row]), **info))
         H = np.stack(templates).astype(np.float32)
         piece_sigma = np.std(Wq, axis=1).astype(np.float32)
         for snr in SNRS:
@@ -289,6 +300,7 @@ def main() -> None:
            .apply(rho50, include_groups=False).rename("rho50").reset_index())
     rho.to_csv(RHO50_CSV, index=False)
     pd.DataFrame(all_manifest).to_csv(MANIFEST, index=False)
+    pd.DataFrame(PARAM_ROWS).to_csv(PARAMS_CSV, index=False)
 
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.8), sharey=True)
     colors = {"energy-max": "gray", "dense-max": "tab:blue", "conv-max": "tab:orange"}
@@ -313,6 +325,7 @@ def main() -> None:
     print(f"Saved {PLOT_PATH.relative_to(C.PROJECT)}")
     print(f"Saved {MANIFEST.relative_to(C.PROJECT)}")
     print(f"Saved {RHO50_CSV.relative_to(C.PROJECT)}")
+    print(f"Saved {PARAMS_CSV.relative_to(C.PROJECT)}")
     print("Interpret as simulated waveform response only; no O4 glitch labels or real-event detection claims.")
 
 
