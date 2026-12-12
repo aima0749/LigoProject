@@ -1,4 +1,4 @@
-r"""POST-HOC realistic CBC injection pilot in frozen whitened backgrounds.
+﻿r"""POST-HOC realistic CBC injection pilot in frozen whitened backgrounds.
 
 Uses IMRPhenomD / IMRPhenomD_NRTidalv2 polarizations, H1 antenna projection,
 and representative published O3b/O4a H1 ASD curves to whiten each physical
@@ -313,13 +313,13 @@ def main() -> None:
                     label=f"{method}, {period}")
             ax.fill_between(d.snr, 100*d.flagged_lo, 100*d.flagged_hi,
                             color=colors[method], alpha=0.08)
-        ax.set_title(family.replace("_", " "))
             zero = d[d.snr.eq(0)]
             if len(zero):
                 ax.scatter(zero.snr, 100*zero.flagged, marker="s", facecolors="none",
                            edgecolors=colors[method], zorder=5,
                            label="SNR-0 baseline" if method == "energy-max" and period == "O3b matched" else None)
-            ax.set_xlabel("SNR proxy (unit-norm template x piece std)")
+        ax.set_title(family.replace("_", " "))
+        ax.set_xlabel("SNR proxy (unit-norm template x piece std)")
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("pieces flagged (%)")
     axes[0].legend(fontsize=7)
@@ -336,3 +336,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

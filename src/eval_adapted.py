@@ -1,4 +1,4 @@
-"""POST-HOC quiet-only O4a adaptation evaluation; adapt-test is opened once here."""
+﻿"""POST-HOC quiet-only O4a adaptation evaluation; adapt-test is opened once here."""
 import numpy as np
 import pandas as pd
 import torch
@@ -53,19 +53,19 @@ def main():
     Wv, Mv = D.load_w('val'); Wg, Mg = D.load_w('valg')
     qv, gv = Mv.kind.eq('quiet').to_numpy(), Mg.label.isin(
         [k for k, v in C.GROUP.items() if v == '1 main in-band']).to_numpy()
-    svq, svg = scores(frozen, fnet, Wv), scores(adapted, anet, Wv)
-    svgq, svgg = scores(frozen, fnet, Wg), scores(adapted, anet, Wg)
+    frozen_val, adapted_val = scores(frozen, fnet, Wv), scores(adapted, anet, Wv)
+    frozen_glitch, adapted_glitch = scores(frozen, fnet, Wg), scores(adapted, anet, Wg)
     sens = {}
     for method in ['dense-max', 'dense-top5']:
-        sens[(method, 'frozen')] = main_auc(svq[method][qv], svgq[method][gv])
-        sens[(method, 'adapted')] = main_auc(svgq[method][qv], svgg[method][gv])
+        sens[(method, 'frozen')] = main_auc(frozen_val[method][qv], frozen_glitch[method][gv])
+        sens[(method, 'adapted')] = main_auc(adapted_val[method][qv], adapted_glitch[method][gv])
 
     # adapt-val is calibration only; adapt-test quiet pieces are used once below.
     avW, _ = sets['adapt-val']
     frozen_av, adapted_av = scores(frozen, fnet, avW), scores(adapted, anet, avW)
     val_energy = scores(frozen, fnet, Wv)['energy-max']
     thresholds = {
-        'frozen_o3': {m: float(np.percentile(svq[m][qv], 99)) for m in ['dense-max','dense-top5']},
+        'frozen_o3': {m: float(np.percentile(frozen_val[m][qv], 99)) for m in ['dense-max','dense-top5']},
         'frozen_reset': {m: float(np.percentile(frozen_av[m], 99)) for m in ['dense-max','dense-top5']},
         'adapted': {m: float(np.percentile(adapted_av[m], 99)) for m in ['dense-max','dense-top5']},
         'energy_o3': {'energy-max': float(np.percentile(val_energy[qv], 99))}}
@@ -169,3 +169,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

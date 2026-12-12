@@ -1,4 +1,4 @@
-Documentation number check — 2026-12-12
+﻿Documentation number check â€” 2026-12-12
 
 Scope
 Checked numeric result claims in README.md, docs/RESULTS_SUMMARY.md, and docs/PROJECT_GUIDE.md against the named local run CSVs/logs. Results tables use rounded values from the source fields; row counts and confidence limits were checked before rounding. Model/config names, paper/record identifiers, license year, and SNR axis labels are identifiers or study settings, not measured result claims.
@@ -12,7 +12,8 @@ Crosswalk
 - Simulated injection flagged fractions and baseline/SNR comparisons: runs/realistic_injection_results.csv; rho50 values: runs/realistic_injection_rho50.csv; selected background file counts: runs/realistic_injection_manifest.csv.
 - One-time O3 test date: runs/FINAL_TEST_DONE.txt.
 - Data split metadata row counts verified directly against data/ligo/full/dataset/meta_*.csv: train 7627; val 1200; valg 136; test_o3a 1739; test_o3b 1760; o3b_matched 1160; o4a 1200. These input counts are not reported as model metrics.
-- O4a adaptation numbers: not available; runs/adapt_o4a_results.csv and runs/adapted_injection_results.csv were absent at this documentation pass. Therefore no adaptation metrics are claimed.
+- O4a adaptation metrics are now saved in runs/adapt_o4a_results.csv; injected waveform responses are in runs/adapted_injection_results.csv. The evaluation uses six adapt-test source files (240 pieces); see docs/RESULTS_SUMMARY.md for a concise table.
 
 Result
 The reported quantitative comparisons in the three documents match their cited source fields to the displayed precision. No adaptation numbers were fabricated. Data preparation settings and literature identifiers are described as metadata/settings, not experimental findings.
+

@@ -54,6 +54,16 @@ The frozen dense model remains the reported model. Source: `runs/seed_check.csv`
 
 The zero-signal rows are the baseline. This is a simulated-signal response test using an SNR proxy, not a real-event detection. Background selection is recorded in `runs/realistic_injection_manifest.csv`; sampled injection parameters are in `runs/realistic_injection_params.csv`.
 
+## O4a adaptation
+
+| Model / alarm rule | FAR (95% interval) | CSV |
+|---|---:|---|
+| frozen / frozen_o3 | 5.4% (2.5%–9.6%) | `adapt_o4a_results.csv` |
+| frozen / frozen_reset | 4.6% (1.2%–9.2%) | `adapt_o4a_results.csv` |
+| adapted / adapted | 2.9% (0.8%–5.8%) | `adapt_o4a_results.csv` |
+
+The adaptation conclusion must be taken from these recorded comparisons, not inferred from the training loss.
+
 ![Existing CBC injection response curves.](../runs/realistic_injection_curves.png)
 
 ![Existing simplified injection response curves.](../runs/injection_curves.png)
