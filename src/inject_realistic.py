@@ -314,13 +314,18 @@ def main() -> None:
             ax.fill_between(d.snr, 100*d.flagged_lo, 100*d.flagged_hi,
                             color=colors[method], alpha=0.08)
         ax.set_title(family.replace("_", " "))
-        ax.set_xlabel("target whitened SNR")
+            zero = d[d.snr.eq(0)]
+            if len(zero):
+                ax.scatter(zero.snr, 100*zero.flagged, marker="s", facecolors="none",
+                           edgecolors=colors[method], zorder=5,
+                           label="SNR-0 baseline" if method == "energy-max" and period == "O3b matched" else None)
+            ax.set_xlabel("SNR proxy (unit-norm template x piece std)")
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("pieces flagged (%)")
     axes[0].legend(fontsize=7)
-    fig.suptitle("Post-hoc IMR waveform injection response (file-cluster intervals)")
+    fig.suptitle("POST-HOC simulated IMR waveform response (file-cluster intervals; SNR-0 baseline marked)")
     fig.tight_layout()
-    fig.savefig(PLOT_PATH, dpi=160)
+    fig.savefig(PLOT_PATH, dpi=200)
     print(f"\nSaved {RESULT_CSV.relative_to(C.PROJECT)}")
     print(f"Saved {PLOT_PATH.relative_to(C.PROJECT)}")
     print(f"Saved {MANIFEST.relative_to(C.PROJECT)}")

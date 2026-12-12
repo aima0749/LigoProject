@@ -2,3 +2,4 @@
 # (NumPy, SciPy, pandas, matplotlib, requests, and PyTorch) are installed separately.
 ripplegw>=0.5.1
 astropy>=8.0.3
+jax

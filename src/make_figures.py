@@ -89,6 +89,22 @@ def main():
         a=adapt[adapt.metric.eq('validation_main_inband_auroc')]
         if len(a):
             fig,ax=plt.subplots(figsize=(8,4)); x=np.arange(len(a)); ax.bar(x,a.value); ax.set_xticks(x,a.method+' '+a.model,rotation=35,ha='right'); ax.set_ylabel('Main in-band AUROC'); ax.set_title('POST-HOC O3 validation sensitivity: frozen vs adapted'); done(fig,'09b_adaptation_sensitivity.png')
+    # A qualitative pair of saved validation pictures; choose the first quiet and
+    # first labelled-glitch rows, never the test splits. Axis units are pixels.
+    try:
+        Xq,Mq=C.load_split('val'); Xg,Mg=C.load_split('valg')
+        qidx=np.flatnonzero(Mq.kind.eq('quiet').to_numpy())
+        gidx=np.flatnonzero(Mg.kind.eq('glitch').to_numpy())
+        if len(qidx) and len(gidx):
+            fig,axes=plt.subplots(1,2,figsize=(9,4))
+            axes[0].imshow(Xq[qidx[0]],origin='lower',aspect='auto',cmap='magma'); axes[0].set_title('Validation quiet example (first row)')
+            axes[1].imshow(Xg[gidx[0]],origin='lower',aspect='auto',cmap='magma'); axes[1].set_title('Validation labelled-glitch example (first row)')
+            for ax in axes: ax.set_xlabel('Time pixel bin'); ax.set_ylabel('Frequency pixel bin')
+            fig.suptitle('Qualitative validation examples; not a scored selection')
+            done(fig,'10_validation_examples.png')
+        else: print('SKIP validation example figure: no quiet or labelled-glitch rows')
+    except Exception as exc:
+        print(f'SKIP validation example figure: validation picture arrays unavailable ({type(exc).__name__})')
     print('Any skipped source-dependent figures are listed above.')
 
 if __name__=='__main__': main()
