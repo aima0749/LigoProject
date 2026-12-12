@@ -1,0 +1,41 @@
+header,period,split,method,n,n_source_files,threshold,false_alarm_rate,far_ci_low,far_ci_high
+POST-HOC report table; derived from recorded CSV outputs,O3a test,test_o3a,cnn,1160,,,0.017241379310344827,0.009482758620689655,0.02586206896551724
+POST-HOC report table; derived from recorded CSV outputs,O3a test,test_o3a,conv-max,1160,,,0.004310344827586207,0.0008620689655172414,0.008620689655172414
+POST-HOC report table; derived from recorded CSV outputs,O3a test,test_o3a,conv-top5,1160,,,0.0017241379310344827,0.0,0.004310344827586207
+POST-HOC report table; derived from recorded CSV outputs,O3a test,test_o3a,dense-max,1160,,,0.01293103448275862,0.006896551724137931,0.019827586206896553
+POST-HOC report table; derived from recorded CSV outputs,O3a test,test_o3a,dense-top5,1160,,,0.002586206896551724,0.0,0.00603448275862069
+POST-HOC report table; derived from recorded CSV outputs,O3a test,test_o3a,energy-max,1160,,,0.0,0.0,0.0
+POST-HOC report table; derived from recorded CSV outputs,O3a test,test_o3a,energy-top5,1160,,,0.0,0.0,0.0
+POST-HOC report table; derived from recorded CSV outputs,O3a test,test_o3a,simple,1160,,,0.007758620689655172,0.0034482758620689655,0.01293103448275862
+POST-HOC report table; derived from recorded CSV outputs,O3b test,test_o3b,cnn,1200,,,0.013333333333333334,0.0075,0.02
+POST-HOC report table; derived from recorded CSV outputs,O3b test,test_o3b,conv-max,1200,,,0.016666666666666666,0.01,0.025
+POST-HOC report table; derived from recorded CSV outputs,O3b test,test_o3b,conv-top5,1200,,,0.019166666666666665,0.011666666666666667,0.02666666666666667
+POST-HOC report table; derived from recorded CSV outputs,O3b test,test_o3b,dense-max,1200,,,0.025833333333333333,0.0175,0.035833333333333335
+POST-HOC report table; derived from recorded CSV outputs,O3b test,test_o3b,dense-top5,1200,,,0.03166666666666667,0.023333333333333334,0.041666666666666664
+POST-HOC report table; derived from recorded CSV outputs,O3b test,test_o3b,energy-max,1200,,,0.005,0.0016666666666666668,0.009166666666666667
+POST-HOC report table; derived from recorded CSV outputs,O3b test,test_o3b,energy-top5,1200,,,0.004166666666666667,0.0008333333333333334,0.008333333333333333
+POST-HOC report table; derived from recorded CSV outputs,O3b test,test_o3b,simple,1200,,,0.0125,0.006666666666666667,0.019166666666666665
+POST-HOC report table; derived from recorded CSV outputs,O3b screened,test_o3b,cnn,1200,30,0.7878172993659973,0.013333333333333334,0.005833333333333334,0.021666666666666667
+POST-HOC report table; derived from recorded CSV outputs,O3b screened,test_o3b,simple,1200,30,1.0807005167007446,0.0125,0.005,0.021666666666666667
+POST-HOC report table; derived from recorded CSV outputs,O3b screened,test_o3b,energy-max,1200,30,2.8192853927612305,0.005,0.0,0.014166666666666666
+POST-HOC report table; derived from recorded CSV outputs,O3b screened,test_o3b,energy-top5,1200,30,2.5208935737609863,0.004166666666666667,0.0,0.0125
+POST-HOC report table; derived from recorded CSV outputs,O3b screened,test_o3b,dense-max,1200,30,0.884270191192627,0.025833333333333333,0.0033333333333333335,0.06416666666666666
+POST-HOC report table; derived from recorded CSV outputs,O3b screened,test_o3b,dense-top5,1200,30,0.8330870270729065,0.03166666666666667,0.0016666666666666668,0.08666666666666667
+POST-HOC report table; derived from recorded CSV outputs,O3b screened,test_o3b,conv-max,1200,30,0.876358151435852,0.016666666666666666,0.0016666666666666668,0.041666666666666664
+POST-HOC report table; derived from recorded CSV outputs,O3b screened,test_o3b,conv-top5,1200,30,0.8219994306564331,0.019166666666666665,0.0008333333333333334,0.051666666666666666
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,o3b_matched,cnn,1160,29,0.7878172993659973,0.013793103448275862,0.006896551724137931,0.020689655172413793
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,o3b_matched,simple,1160,29,1.0807005167007446,0.021551724137931036,0.004310344827586207,0.04913793103448276
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,o3b_matched,energy-max,1160,29,2.8192853927612305,0.0008620689655172414,0.0,0.002586206896551724
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,o3b_matched,energy-top5,1160,29,2.5208935737609863,0.0,0.0,0.0
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,o3b_matched,dense-max,1160,29,0.884270191192627,0.041379310344827586,0.007758620689655172,0.09137931034482759
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,o3b_matched,dense-top5,1160,29,0.8330870270729065,0.05086206896551724,0.004310344827586207,0.12413793103448276
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,o3b_matched,conv-max,1160,29,0.876358151435852,0.019827586206896553,0.0025646551724137945,0.04655172413793104
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,o3b_matched,conv-top5,1160,29,0.8219994306564331,0.03103448275862069,0.0008620689655172414,0.08278017241379299
+POST-HOC report table; derived from recorded CSV outputs,O4a,o4a,cnn,1200,30,0.7878172993659973,0.0275,0.0175,0.03833333333333333
+POST-HOC report table; derived from recorded CSV outputs,O4a,o4a,simple,1200,30,1.0807005167007446,0.025,0.013333333333333334,0.03918749999999989
+POST-HOC report table; derived from recorded CSV outputs,O4a,o4a,energy-max,1200,30,2.8192853927612305,0.0025,0.0,0.006666666666666667
+POST-HOC report table; derived from recorded CSV outputs,O4a,o4a,energy-top5,1200,30,2.5208935737609863,0.0033333333333333335,0.0,0.009166666666666667
+POST-HOC report table; derived from recorded CSV outputs,O4a,o4a,dense-max,1200,30,0.884270191192627,0.059166666666666666,0.0225,0.11083333333333334
+POST-HOC report table; derived from recorded CSV outputs,O4a,o4a,dense-top5,1200,30,0.8330870270729065,0.055,0.0075,0.12168749999999989
+POST-HOC report table; derived from recorded CSV outputs,O4a,o4a,conv-max,1200,30,0.876358151435852,0.023333333333333334,0.008333333333333333,0.04083333333333333
+POST-HOC report table; derived from recorded CSV outputs,O4a,o4a,conv-top5,1200,30,0.8219994306564331,0.018333333333333333,0.0033333333333333335,0.03833333333333333

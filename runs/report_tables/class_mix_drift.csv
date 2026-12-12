@@ -1,0 +1,11 @@
+header,class_mix,method,O3a_auroc,O3a_ci_low,O3a_ci_high,O3b_auroc,O3b_ci_low,O3b_ci_high
+POST-HOC report table; derived from recorded CSV outputs,with_scattered_light,cnn,0.9,0.89,0.92,0.88,0.87,0.9
+POST-HOC report table; derived from recorded CSV outputs,with_scattered_light,simple,0.94,0.92,0.95,0.9,0.89,0.92
+POST-HOC report table; derived from recorded CSV outputs,with_scattered_light,energy-max,0.97,0.96,0.98,0.92,0.91,0.93
+POST-HOC report table; derived from recorded CSV outputs,with_scattered_light,dense-max,0.97,0.96,0.98,0.95,0.94,0.96
+POST-HOC report table; derived from recorded CSV outputs,with_scattered_light,conv-max,0.96,0.95,0.97,0.95,0.93,0.95
+POST-HOC report table; derived from recorded CSV outputs,without_scattered_light,cnn,0.93,0.92,0.95,0.91,0.89,0.93
+POST-HOC report table; derived from recorded CSV outputs,without_scattered_light,simple,0.96,0.94,0.97,0.93,0.91,0.94
+POST-HOC report table; derived from recorded CSV outputs,without_scattered_light,energy-max,0.99,0.99,1.0,0.98,0.97,0.99
+POST-HOC report table; derived from recorded CSV outputs,without_scattered_light,dense-max,0.99,0.98,0.99,0.98,0.97,0.99
+POST-HOC report table; derived from recorded CSV outputs,without_scattered_light,conv-max,0.98,0.97,0.99,0.98,0.96,0.99

@@ -1,0 +1,31 @@
+﻿POST-HOC drift analysis output; source: frozen saved O3 test scores.
+
+=== class-adjusted AUROC: ALL 5 MAIN CLASSES, O3a class mix ===
+method                        O3a                  O3b
+cnn              0.90 (0.89-0.92)     0.88 (0.87-0.90)
+simple           0.94 (0.92-0.95)     0.90 (0.89-0.92)
+energy-max       0.97 (0.96-0.98)     0.92 (0.91-0.93)
+dense-max        0.97 (0.96-0.98)     0.95 (0.94-0.96)
+conv-max         0.96 (0.95-0.97)     0.95 (0.93-0.95)
+
+=== class-adjusted AUROC: WITHOUT Scattered_Light, O3a class mix ===
+method                        O3a                  O3b
+cnn              0.93 (0.92-0.95)     0.91 (0.89-0.93)
+simple           0.96 (0.94-0.97)     0.93 (0.91-0.94)
+energy-max       0.99 (0.99-1.00)     0.98 (0.97-0.99)
+dense-max        0.99 (0.98-0.99)     0.98 (0.97-0.99)
+conv-max         0.98 (0.97-0.99)     0.98 (0.96-0.99)
+
+=== alarm level from VALIDATION vs reset on 300 new-period quiet pieces (main in-band glitches) ===
+(reset: false alarms measured on the remaining quiet pieces, mean of 50 random draws; the 99th percentile of 300 pieces is noisy)
+method       period FA% valid.  flagged% | FA% reset  flagged%
+cnn          O3a           1.7        66 |       1.5        65
+cnn          O3b           1.3        57 |       1.3        56
+simple       O3a           0.8        68 |       1.4        70
+simple       O3b           1.2        60 |       1.2        60
+energy-max   O3a           0.0        76 |       1.3        83
+energy-max   O3b           0.5        64 |       1.1        68
+dense-max    O3a           1.3        82 |       1.3        83
+dense-max    O3b           2.6        72 |       1.4        67
+conv-max     O3a           0.4        79 |       1.4        82
+conv-max     O3b           1.7        67 |       1.8        67

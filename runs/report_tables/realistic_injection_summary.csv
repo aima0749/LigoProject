@@ -1,0 +1,37 @@
+header,period,waveform,method,snr_0_flagged,snr_20_flagged,snr_30_flagged,rho50
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BBH_10_35_by_8_25,conv-max,0.03,0.72,0.99,17.755102040816325
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BBH_10_35_by_8_25,conv-top5,0.03,0.06,0.93,25.057471264367816
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BBH_10_35_by_8_25,dense-max,0.035,0.85,1.0,16.42857142857143
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BBH_10_35_by_8_25,dense-top5,0.03,0.24,0.975,23.537414965986393
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BBH_10_35_by_8_25,energy-max,0.005,0.04,0.785,26.174496644295303
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BBH_10_35_by_8_25,energy-top5,0.0,0.0,0.005,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BNS_1p2_2p0_NRTidal,conv-max,0.03,0.03,0.175,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BNS_1p2_2p0_NRTidal,conv-top5,0.03,0.03,0.04,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BNS_1p2_2p0_NRTidal,dense-max,0.035,0.05,0.185,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BNS_1p2_2p0_NRTidal,dense-top5,0.03,0.03,0.08,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BNS_1p2_2p0_NRTidal,energy-max,0.005,0.005,0.01,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,BNS_1p2_2p0_NRTidal,energy-top5,0.0,0.0,0.0,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,NSBH_5_10_by_1p2_2,conv-max,0.03,0.06,0.535,29.263157894736842
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,NSBH_5_10_by_1p2_2,conv-top5,0.03,0.03,0.08,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,NSBH_5_10_by_1p2_2,dense-max,0.035,0.08,0.56,28.75
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,NSBH_5_10_by_1p2_2,dense-top5,0.03,0.04,0.26,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,NSBH_5_10_by_1p2_2,energy-max,0.005,0.005,0.005,
+POST-HOC report table; derived from recorded CSV outputs,O3b matched,NSBH_5_10_by_1p2_2,energy-top5,0.0,0.0,0.0,
+POST-HOC report table; derived from recorded CSV outputs,O4a,BBH_10_35_by_8_25,conv-max,0.05,0.78,1.0,16.88888888888889
+POST-HOC report table; derived from recorded CSV outputs,O4a,BBH_10_35_by_8_25,conv-top5,0.05,0.29,0.95,23.181818181818183
+POST-HOC report table; derived from recorded CSV outputs,O4a,BBH_10_35_by_8_25,dense-max,0.12,0.87,1.0,15.256410256410257
+POST-HOC report table; derived from recorded CSV outputs,O4a,BBH_10_35_by_8_25,dense-top5,0.135,0.56,1.0,19.0
+POST-HOC report table; derived from recorded CSV outputs,O4a,BBH_10_35_by_8_25,energy-max,0.01,0.07,0.825,25.695364238410598
+POST-HOC report table; derived from recorded CSV outputs,O4a,BBH_10_35_by_8_25,energy-top5,0.015,0.015,0.05,
+POST-HOC report table; derived from recorded CSV outputs,O4a,BNS_1p2_2p0_NRTidal,conv-max,0.05,0.13,0.635,27.326732673267326
+POST-HOC report table; derived from recorded CSV outputs,O4a,BNS_1p2_2p0_NRTidal,conv-top5,0.05,0.09,0.375,
+POST-HOC report table; derived from recorded CSV outputs,O4a,BNS_1p2_2p0_NRTidal,dense-max,0.12,0.225,0.65,26.470588235294116
+POST-HOC report table; derived from recorded CSV outputs,O4a,BNS_1p2_2p0_NRTidal,dense-top5,0.135,0.225,0.555,28.333333333333332
+POST-HOC report table; derived from recorded CSV outputs,O4a,BNS_1p2_2p0_NRTidal,energy-max,0.01,0.01,0.02,
+POST-HOC report table; derived from recorded CSV outputs,O4a,BNS_1p2_2p0_NRTidal,energy-top5,0.015,0.015,0.015,
+POST-HOC report table; derived from recorded CSV outputs,O4a,NSBH_5_10_by_1p2_2,conv-max,0.05,0.145,0.765,25.725806451612904
+POST-HOC report table; derived from recorded CSV outputs,O4a,NSBH_5_10_by_1p2_2,conv-top5,0.05,0.1,0.335,
+POST-HOC report table; derived from recorded CSV outputs,O4a,NSBH_5_10_by_1p2_2,dense-max,0.12,0.23,0.81,24.655172413793103
+POST-HOC report table; derived from recorded CSV outputs,O4a,NSBH_5_10_by_1p2_2,dense-top5,0.135,0.205,0.635,26.86046511627907
+POST-HOC report table; derived from recorded CSV outputs,O4a,NSBH_5_10_by_1p2_2,energy-max,0.01,0.015,0.02,
+POST-HOC report table; derived from recorded CSV outputs,O4a,NSBH_5_10_by_1p2_2,energy-top5,0.015,0.015,0.015,

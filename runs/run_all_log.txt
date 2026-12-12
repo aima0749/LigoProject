@@ -1,0 +1,242 @@
+﻿POST-HOC project runner started 2026-12-11 16:42:57 +05:00; From=S4
+2026-12-11 16:42:57 +05:00 ===== S4 START: save post-hoc drift analysis transcript =====
+2026-12-11 16:42:57 +05:00 HEADER: POST-HOC drift analysis; uses the previously evaluated O3 test artifact only; no test rerun.
+2026-12-11 16:44:10 +05:00 POST-HOC drift analysis output; source: frozen saved O3 test scores.
+2026-12-11 16:44:10 +05:00 
+2026-12-11 16:44:10 +05:00 === class-adjusted AUROC: ALL 5 MAIN CLASSES, O3a class mix ===
+2026-12-11 16:44:10 +05:00 method                        O3a                  O3b
+2026-12-11 16:44:10 +05:00 cnn              0.90 (0.89-0.92)     0.88 (0.87-0.90)
+2026-12-11 16:44:10 +05:00 simple           0.94 (0.92-0.95)     0.90 (0.89-0.92)
+2026-12-11 16:44:10 +05:00 energy-max       0.97 (0.96-0.98)     0.92 (0.91-0.93)
+2026-12-11 16:44:10 +05:00 dense-max        0.97 (0.96-0.98)     0.95 (0.94-0.96)
+2026-12-11 16:44:10 +05:00 conv-max         0.96 (0.95-0.97)     0.95 (0.93-0.95)
+2026-12-11 16:44:10 +05:00 
+2026-12-11 16:44:10 +05:00 === class-adjusted AUROC: WITHOUT Scattered_Light, O3a class mix ===
+2026-12-11 16:44:10 +05:00 method                        O3a                  O3b
+2026-12-11 16:44:10 +05:00 cnn              0.93 (0.92-0.95)     0.91 (0.89-0.93)
+2026-12-11 16:44:10 +05:00 simple           0.96 (0.94-0.97)     0.93 (0.91-0.94)
+2026-12-11 16:44:10 +05:00 energy-max       0.99 (0.99-1.00)     0.98 (0.97-0.99)
+2026-12-11 16:44:10 +05:00 dense-max        0.99 (0.98-0.99)     0.98 (0.97-0.99)
+2026-12-11 16:44:10 +05:00 conv-max         0.98 (0.97-0.99)     0.98 (0.96-0.99)
+2026-12-11 16:44:10 +05:00 
+2026-12-11 16:44:10 +05:00 === alarm level from VALIDATION vs reset on 300 new-period quiet pieces (main in-band glitches) ===
+2026-12-11 16:44:10 +05:00 (reset: false alarms measured on the remaining quiet pieces, mean of 50 random draws; the 99th percentile of 300 pieces is noisy)
+2026-12-11 16:44:10 +05:00 method       period FA% valid.  flagged% | FA% reset  flagged%
+2026-12-11 16:44:10 +05:00 cnn          O3a           1.7        66 |       1.5        65
+2026-12-11 16:44:10 +05:00 cnn          O3b           1.3        57 |       1.3        56
+2026-12-11 16:44:10 +05:00 simple       O3a           0.8        68 |       1.4        70
+2026-12-11 16:44:10 +05:00 simple       O3b           1.2        60 |       1.2        60
+2026-12-11 16:44:10 +05:00 energy-max   O3a           0.0        76 |       1.3        83
+2026-12-11 16:44:10 +05:00 energy-max   O3b           0.5        64 |       1.1        68
+2026-12-11 16:44:10 +05:00 dense-max    O3a           1.3        82 |       1.3        83
+2026-12-11 16:44:10 +05:00 dense-max    O3b           2.6        72 |       1.4        67
+2026-12-11 16:44:10 +05:00 conv-max     O3a           0.4        79 |       1.4        82
+2026-12-11 16:44:10 +05:00 conv-max     O3b           1.7        67 |       1.8        67
+2026-12-11 16:44:10 +05:00 ===== S4 DONE =====
+2026-12-11 16:44:10 +05:00 ===== S5 START: validation-only frozen final_eval and alarm-level check =====
+2026-12-11 16:44:10 +05:00 COMMAND: python src\final_eval.py
+2026-12-11 16:44:16 +05:00 device: cuda | git commit: c8401f5+uncommitted-changes
+2026-12-11 16:44:16 +05:00 note: X_val.npy has 1336 pictures but meta has 1200 rows; keeping the first 1200
+2026-12-11 16:44:16 +05:00 note: W_val.npy has 1336 rows but meta has 1200; keeping the first 1200
+2026-12-11 16:44:16 +05:00 alarm levels (validation 99th percentile): {'simple': 1.0807, 'cnn': 0.7878, 'energy-max': 2.8193, 'energy-top5': 2.5209, 'dense-max': 0.8843, 'dense-top5': 0.8331, 'conv-max': 0.8764, 'conv-top5': 0.822}
+2026-12-11 16:44:16 +05:00 
+2026-12-11 16:44:16 +05:00 === VALIDATION [pictures, simple, strain energy, dense, conv: max over slices]: 1200 quiet pieces, 136 glitch pieces ===
+2026-12-11 16:44:16 +05:00 false alarms:   cnn 1.0%   simple 1.0%   energy-max 1.0%   dense-max 1.0%   conv-max 1.0%
+2026-12-11 16:44:16 +05:00                                       n  cnn flagged cnn AUROC | simple flagged simple AUROC | energy-max flagged energy-max AUROC | dense-max flagged dense-max AUROC | conv-max flagged conv-max AUROC
+2026-12-11 16:44:16 +05:00 1 main in-band                       93          53%      0.88 |         60%      0.91 |         62%      0.94 |         71%      0.96 |         69%      0.95
+2026-12-11 16:44:16 +05:00 2 other in-band                      14          50%      0.89 |         64%      0.93 |         93%      1.00 |         93%      1.00 |         93%      1.00
+2026-12-11 16:44:16 +05:00 3 low-frequency (below our band)     24           0%      0.57 |          4%      0.52 |         21%      0.71 |         29%      0.82 |         25%      0.73
+2026-12-11 16:44:16 +05:00 4 rare / other                        5          40%      0.88 |         80%      0.99 |         80%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00   by class:
+2026-12-11 16:44:16 +05:00    Blip                              20          15%      0.84 |         25%      0.85 |         60%      0.99 |         70%      0.94 |         70%      0.95
+2026-12-11 16:44:16 +05:00    Blip_Low_Frequency                13           8%      0.76 |         23%      0.84 |         46%      0.85 |         62%      0.94 |         62%      0.90
+2026-12-11 16:44:16 +05:00    Extremely_Loud                    20         100%      1.00 |        100%      1.00 |        100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Fast_Scattering                    1           0%      0.76 |          0%      0.78 |          0%      0.98 |          0%      0.97 |          0%      0.97
+2026-12-11 16:44:16 +05:00    Koi_Fish                          20          95%      1.00 |        100%      1.00 |        100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Light_Modulation                   2         100%      1.00 |        100%      1.00 |        100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Low_Frequency_Burst               20           0%      0.56 |          0%      0.51 |         20%      0.70 |         30%      0.82 |         25%      0.73
+2026-12-11 16:44:16 +05:00    Low_Frequency_Lines                4           0%      0.63 |         25%      0.59 |         25%      0.74 |         25%      0.80 |         25%      0.72
+2026-12-11 16:44:16 +05:00    Paired_Doves                       1           0%      0.83 |          0%      0.98 |        100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Repeating_Blips                    4         100%      1.00 |        100%      1.00 |        100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Scattered_Light                   20          30%      0.78 |         40%      0.84 |          0%      0.81 |         20%      0.91 |         10%      0.90
+2026-12-11 16:44:16 +05:00    Scratchy                           2           0%      0.78 |        100%      1.00 |         50%      0.99 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Tomte                              9          33%      0.85 |         56%      0.92 |        100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00 
+2026-12-11 16:44:16 +05:00 === VALIDATION [top-5 combining]: 1200 quiet pieces, 136 glitch pieces ===
+2026-12-11 16:44:16 +05:00 false alarms:   energy-top5 1.0%   dense-top5 1.0%   conv-top5 1.0%
+2026-12-11 16:44:16 +05:00                                       n  energy-top5 flagged energy-top5 AUROC | dense-top5 flagged dense-top5 AUROC | conv-top5 flagged conv-top5 AUROC
+2026-12-11 16:44:16 +05:00 1 main in-band                       93          55%      0.94 |         65%      0.97 |         58%      0.96
+2026-12-11 16:44:16 +05:00 2 other in-band                      14          71%      0.99 |         93%      1.00 |         93%      1.00
+2026-12-11 16:44:16 +05:00 3 low-frequency (below our band)     24          21%      0.76 |         29%      0.82 |         25%      0.77
+2026-12-11 16:44:16 +05:00 4 rare / other                        5          60%      0.99 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00   by class:
+2026-12-11 16:44:16 +05:00    Blip                              20          40%      0.97 |         50%      0.94 |         45%      0.96
+2026-12-11 16:44:16 +05:00    Blip_Low_Frequency                13          23%      0.85 |         54%      0.94 |         23%      0.87
+2026-12-11 16:44:16 +05:00    Extremely_Loud                    20         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Fast_Scattering                    1           0%      0.98 |          0%      0.99 |          0%      0.97
+2026-12-11 16:44:16 +05:00    Koi_Fish                          20         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Light_Modulation                   2         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Low_Frequency_Burst               20          20%      0.75 |         30%      0.81 |         25%      0.76
+2026-12-11 16:44:16 +05:00    Low_Frequency_Lines                4          25%      0.81 |         25%      0.91 |         25%      0.82
+2026-12-11 16:44:16 +05:00    Paired_Doves                       1         100%      0.99 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Repeating_Blips                    4         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Scattered_Light                   20           0%      0.84 |         15%      0.96 |         10%      0.94
+2026-12-11 16:44:16 +05:00    Scratchy                           2           0%      0.98 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00    Tomte                              9          67%      0.99 |        100%      1.00 |        100%      1.00
+2026-12-11 16:44:16 +05:00 
+2026-12-11 16:44:16 +05:00 Dry run only: the test sets were NOT opened.
+2026-12-11 16:44:17 +05:00 alarm simple: actual=1.0807, expected=1.0807
+2026-12-11 16:44:17 +05:00 alarm cnn: actual=0.7878, expected=0.7878
+2026-12-11 16:44:17 +05:00 alarm energy-max: actual=2.8193, expected=2.8193
+2026-12-11 16:44:17 +05:00 alarm energy-top5: actual=2.5209, expected=2.5209
+2026-12-11 16:44:17 +05:00 alarm dense-max: actual=0.8843, expected=0.8843
+2026-12-11 16:44:17 +05:00 alarm dense-top5: actual=0.8331, expected=0.8331
+2026-12-11 16:44:17 +05:00 alarm conv-max: actual=0.8764, expected=0.8764
+2026-12-11 16:44:17 +05:00 alarm conv-top5: actual=0.8220, expected=0.8220
+2026-12-11 16:44:17 +05:00 ===== S5 DONE =====
+2026-12-11 16:44:17 +05:00 ===== S6 START: train dense seed 2 then seed 3 (validation only) =====
+2026-12-11 16:44:17 +05:00 COMMAND: python src\train_dense.py config\dense_173k_seed2.json
+2026-12-11 16:45:26 +05:00 device: cuda | Quadro T1000
+2026-12-11 16:45:26 +05:00 note: W_val.npy has 1336 rows but meta has 1200; keeping the first 1200
+2026-12-11 16:45:26 +05:00 training strain: mean 0.0000  std 0.6121
+2026-12-11 16:45:26 +05:00 training slices: 617787
+2026-12-11 16:45:26 +05:00 model: dense | parameters: 173016
+2026-12-11 16:45:26 +05:00 epoch  1  train 0.6754  validation 0.6644  (2s)
+2026-12-11 16:45:26 +05:00 epoch  2  train 0.6621  validation 0.6624  (4s)
+2026-12-11 16:45:26 +05:00 epoch  3  train 0.6590  validation 0.6577  (5s)
+2026-12-11 16:45:26 +05:00 epoch  4  train 0.6539  validation 0.6524  (7s)
+2026-12-11 16:45:26 +05:00 epoch  5  train 0.6513  validation 0.6515  (8s)
+2026-12-11 16:45:26 +05:00 epoch  6  train 0.6505  validation 0.6506  (10s)
+2026-12-11 16:45:26 +05:00 epoch  7  train 0.6501  validation 0.6502  (12s)
+2026-12-11 16:45:26 +05:00 epoch  8  train 0.6497  validation 0.6499  (13s)
+2026-12-11 16:45:26 +05:00 epoch  9  train 0.6495  validation 0.6496  (15s)
+2026-12-11 16:45:26 +05:00 epoch 10  train 0.6494  validation 0.6500  (17s)
+2026-12-11 16:45:26 +05:00 epoch 11  train 0.6493  validation 0.6498  (18s)
+2026-12-11 16:45:26 +05:00 epoch 12  train 0.6492  validation 0.6494  (20s)
+2026-12-11 16:45:26 +05:00 epoch 13  train 0.6492  validation 0.6495  (22s)
+2026-12-11 16:45:26 +05:00 epoch 14  train 0.6491  validation 0.6492  (23s)
+2026-12-11 16:45:26 +05:00 epoch 15  train 0.6491  validation 0.6500  (26s)
+2026-12-11 16:45:26 +05:00 epoch 16  train 0.6491  validation 0.6496  (28s)
+2026-12-11 16:45:26 +05:00 epoch 17  train 0.6490  validation 0.6495  (30s)
+2026-12-11 16:45:26 +05:00 epoch 18  train 0.6489  validation 0.6497  (31s)
+2026-12-11 16:45:26 +05:00 epoch 19  train 0.6488  validation 0.6492  (33s)
+2026-12-11 16:45:26 +05:00 epoch 20  train 0.6486  validation 0.6492  (35s)
+2026-12-11 16:45:26 +05:00 epoch 21  train 0.6485  validation 0.6490  (37s)
+2026-12-11 16:45:26 +05:00 epoch 22  train 0.6484  validation 0.6489  (39s)
+2026-12-11 16:45:26 +05:00 epoch 23  train 0.6483  validation 0.6494  (41s)
+2026-12-11 16:45:26 +05:00 epoch 24  train 0.6483  validation 0.6489  (43s)
+2026-12-11 16:45:26 +05:00 epoch 25  train 0.6482  validation 0.6487  (44s)
+2026-12-11 16:45:26 +05:00 epoch 26  train 0.6482  validation 0.6488  (46s)
+2026-12-11 16:45:26 +05:00 epoch 27  train 0.6481  validation 0.6487  (47s)
+2026-12-11 16:45:26 +05:00 epoch 28  train 0.6480  validation 0.6483  (50s)
+2026-12-11 16:45:26 +05:00 epoch 29  train 0.6479  validation 0.6486  (51s)
+2026-12-11 16:45:26 +05:00 epoch 30  train 0.6479  validation 0.6487  (53s)
+2026-12-11 16:45:26 +05:00 epoch 31  train 0.6478  validation 0.6487  (55s)
+2026-12-11 16:45:26 +05:00 epoch 32  train 0.6478  validation 0.6485  (57s)
+2026-12-11 16:45:26 +05:00 epoch 33  train 0.6478  validation 0.6486  (60s)
+2026-12-11 16:45:26 +05:00 validation stopped improving - stopping early
+2026-12-11 16:45:26 +05:00 best validation loss 0.6483 | saved to D:\LigoProject\runs\models\dense_173k_seed2.pt
+2026-12-11 16:45:26 +05:00 note: X_val.npy has 1336 pictures but meta has 1200 rows; keeping the first 1200
+2026-12-11 16:45:26 +05:00 
+2026-12-11 16:45:26 +05:00 === validation (quiet + validation glitches): 1200 quiet pieces, 136 glitch pieces ===
+2026-12-11 16:45:26 +05:00 false alarms:   dense-max 1.0%   dense-top5 1.0%   simple 1.0%
+2026-12-11 16:45:26 +05:00                                       n  dense-max flagged dense-max AUROC | dense-top5 flagged dense-top5 AUROC | simple flagged simple AUROC
+2026-12-11 16:45:26 +05:00 1 main in-band                       93          72%      0.95 |         65%      0.96 |         60%      0.91
+2026-12-11 16:45:26 +05:00 2 other in-band                      14          93%      1.00 |         93%      1.00 |         64%      0.93
+2026-12-11 16:45:26 +05:00 3 low-frequency (below our band)     24          29%      0.77 |         29%      0.85 |          4%      0.52
+2026-12-11 16:45:26 +05:00 4 rare / other                        5         100%      1.00 |        100%      1.00 |         80%      0.99
+2026-12-11 16:45:26 +05:00   by class:
+2026-12-11 16:45:26 +05:00    Blip                              20          75%      0.96 |         55%      0.95 |         25%      0.85
+2026-12-11 16:45:26 +05:00    Blip_Low_Frequency                13          62%      0.88 |         54%      0.87 |         23%      0.84
+2026-12-11 16:45:26 +05:00    Extremely_Loud                    20         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:45:26 +05:00    Fast_Scattering                    1           0%      0.96 |          0%      0.98 |          0%      0.78
+2026-12-11 16:45:26 +05:00    Koi_Fish                          20         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:45:26 +05:00    Light_Modulation                   2         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:45:26 +05:00    Low_Frequency_Burst               20          30%      0.79 |         30%      0.86 |          0%      0.51
+2026-12-11 16:45:26 +05:00    Low_Frequency_Lines                4          25%      0.68 |         25%      0.83 |         25%      0.59
+2026-12-11 16:45:26 +05:00    Paired_Doves                       1         100%      1.00 |        100%      1.00 |          0%      0.98
+2026-12-11 16:45:26 +05:00    Repeating_Blips                    4         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:45:26 +05:00    Scattered_Light                   20          20%      0.90 |         10%      0.95 |         40%      0.84
+2026-12-11 16:45:26 +05:00    Scratchy                           2         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:45:26 +05:00    Tomte                              9         100%      1.00 |        100%      1.00 |         56%      0.92
+2026-12-11 16:45:26 +05:00 
+2026-12-11 16:45:26 +05:00 run logged in D:\LigoProject\runs\run_log.csv
+2026-12-11 16:45:26 +05:00 COMMAND: python src\train_dense.py config\dense_173k_seed3.json
+2026-12-11 16:46:15 +05:00 device: cuda | Quadro T1000
+2026-12-11 16:46:15 +05:00 note: W_val.npy has 1336 rows but meta has 1200; keeping the first 1200
+2026-12-11 16:46:15 +05:00 training strain: mean 0.0000  std 0.6121
+2026-12-11 16:46:15 +05:00 training slices: 617787
+2026-12-11 16:46:15 +05:00 model: dense | parameters: 173016
+2026-12-11 16:46:15 +05:00 epoch  1  train 0.6750  validation 0.6633  (3s)
+2026-12-11 16:46:15 +05:00 epoch  2  train 0.6606  validation 0.6591  (5s)
+2026-12-11 16:46:15 +05:00 epoch  3  train 0.6539  validation 0.6522  (8s)
+2026-12-11 16:46:15 +05:00 epoch  4  train 0.6508  validation 0.6501  (10s)
+2026-12-11 16:46:15 +05:00 epoch  5  train 0.6489  validation 0.6487  (11s)
+2026-12-11 16:46:15 +05:00 epoch  6  train 0.6482  validation 0.6483  (13s)
+2026-12-11 16:46:15 +05:00 epoch  7  train 0.6480  validation 0.6486  (15s)
+2026-12-11 16:46:15 +05:00 epoch  8  train 0.6478  validation 0.6482  (17s)
+2026-12-11 16:46:15 +05:00 epoch  9  train 0.6477  validation 0.6487  (19s)
+2026-12-11 16:46:15 +05:00 epoch 10  train 0.6477  validation 0.6481  (22s)
+2026-12-11 16:46:15 +05:00 epoch 11  train 0.6476  validation 0.6478  (24s)
+2026-12-11 16:46:15 +05:00 epoch 12  train 0.6476  validation 0.6482  (27s)
+2026-12-11 16:46:15 +05:00 epoch 13  train 0.6475  validation 0.6481  (30s)
+2026-12-11 16:46:15 +05:00 epoch 14  train 0.6475  validation 0.6478  (32s)
+2026-12-11 16:46:15 +05:00 epoch 15  train 0.6475  validation 0.6482  (35s)
+2026-12-11 16:46:15 +05:00 epoch 16  train 0.6475  validation 0.6479  (38s)
+2026-12-11 16:46:15 +05:00 validation stopped improving - stopping early
+2026-12-11 16:46:15 +05:00 best validation loss 0.6478 | saved to D:\LigoProject\runs\models\dense_173k_seed3.pt
+2026-12-11 16:46:15 +05:00 note: X_val.npy has 1336 pictures but meta has 1200 rows; keeping the first 1200
+2026-12-11 16:46:15 +05:00 
+2026-12-11 16:46:15 +05:00 === validation (quiet + validation glitches): 1200 quiet pieces, 136 glitch pieces ===
+2026-12-11 16:46:15 +05:00 false alarms:   dense-max 1.0%   dense-top5 1.0%   simple 1.0%
+2026-12-11 16:46:15 +05:00                                       n  dense-max flagged dense-max AUROC | dense-top5 flagged dense-top5 AUROC | simple flagged simple AUROC
+2026-12-11 16:46:15 +05:00 1 main in-band                       93          72%      0.95 |         65%      0.96 |         60%      0.91
+2026-12-11 16:46:15 +05:00 2 other in-band                      14          93%      1.00 |         93%      1.00 |         64%      0.93
+2026-12-11 16:46:15 +05:00 3 low-frequency (below our band)     24          29%      0.77 |         33%      0.83 |          4%      0.52
+2026-12-11 16:46:15 +05:00 4 rare / other                        5         100%      1.00 |        100%      1.00 |         80%      0.99
+2026-12-11 16:46:15 +05:00   by class:
+2026-12-11 16:46:15 +05:00    Blip                              20          75%      0.95 |         55%      0.96 |         25%      0.85
+2026-12-11 16:46:15 +05:00    Blip_Low_Frequency                13          69%      0.86 |         54%      0.86 |         23%      0.84
+2026-12-11 16:46:15 +05:00    Extremely_Loud                    20         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:46:15 +05:00    Fast_Scattering                    1           0%      0.99 |          0%      0.95 |          0%      0.78
+2026-12-11 16:46:15 +05:00    Koi_Fish                          20         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:46:15 +05:00    Light_Modulation                   2         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:46:15 +05:00    Low_Frequency_Burst               20          30%      0.76 |         35%      0.82 |          0%      0.51
+2026-12-11 16:46:15 +05:00    Low_Frequency_Lines                4          25%      0.80 |         25%      0.85 |         25%      0.59
+2026-12-11 16:46:15 +05:00    Paired_Doves                       1         100%      1.00 |        100%      1.00 |          0%      0.98
+2026-12-11 16:46:15 +05:00    Repeating_Blips                    4         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:46:15 +05:00    Scattered_Light                   20          15%      0.91 |         10%      0.96 |         40%      0.84
+2026-12-11 16:46:15 +05:00    Scratchy                           2         100%      1.00 |        100%      1.00 |        100%      1.00
+2026-12-11 16:46:15 +05:00    Tomte                              9         100%      1.00 |        100%      1.00 |         56%      0.92
+2026-12-11 16:46:15 +05:00 
+2026-12-11 16:46:15 +05:00 run logged in D:\LigoProject\runs\run_log.csv
+2026-12-11 16:46:15 +05:00 ===== S6 DONE =====
+2026-12-11 16:46:15 +05:00 ===== S7 START: seed robustness check; no O3 test sets =====
+2026-12-11 16:46:15 +05:00 COMMAND: python src\seed_check.py
+2026-12-11 16:46:23 +05:00 note: W_val.npy has 1336 rows but meta has 1200; keeping the first 1200
+2026-12-11 16:46:23 +05:00 POST-HOC seed check; quiet-background file-cluster bootstrap intervals (95%)
+2026-12-11 16:46:23 +05:00                                                                                       header            model     method  validation_threshold  validation_main_inband_auroc  O4a_n  O4a_source_files  O4a_far  O4a_far_ci_low  O4a_far_ci_high  O3b_matched_n  O3b_matched_source_files  O3b_matched_far  O3b_matched_far_ci_low  O3b_matched_far_ci_high
+2026-12-11 16:46:23 +05:00 POST-HOC seed robustness; validation and quiet-background metrics only; no test_o3a/test_o3b       dense_173k  dense-max              0.884270                      0.960815   1200                30 0.059167        0.021667         0.109167           1160                        29         0.041379                0.008599                 0.091379
+2026-12-11 16:46:23 +05:00 POST-HOC seed robustness; validation and quiet-background metrics only; no test_o3a/test_o3b       dense_173k dense-top5              0.833087                      0.969785   1200                30 0.055000        0.007500         0.120833           1160                        29         0.050862                0.004310                 0.131918
+2026-12-11 16:46:23 +05:00 POST-HOC seed robustness; validation and quiet-background metrics only; no test_o3a/test_o3b dense_173k_seed2  dense-max              0.884365                      0.951254   1200                30 0.055833        0.022500         0.099187           1160                        29         0.047414                0.009483                 0.105172
+2026-12-11 16:46:23 +05:00 POST-HOC seed robustness; validation and quiet-background metrics only; no test_o3a/test_o3b dense_173k_seed2 dense-top5              0.835702                      0.960430   1200                30 0.050000        0.007500         0.102500           1160                        29         0.050000                0.001724                 0.124138
+2026-12-11 16:46:23 +05:00 POST-HOC seed robustness; validation and quiet-background metrics only; no test_o3a/test_o3b dense_173k_seed3  dense-max              0.880203                      0.952213   1200                30 0.055833        0.021646         0.097500           1160                        29         0.048276                0.009483                 0.105172
+2026-12-11 16:46:23 +05:00 POST-HOC seed robustness; validation and quiet-background metrics only; no test_o3a/test_o3b dense_173k_seed3 dense-top5              0.824613                      0.963934   1200                30 0.069167        0.015833         0.142521           1160                        29         0.063793                0.005172                 0.155194
+2026-12-11 16:46:23 +05:00 ===== S7 DONE =====
+2026-12-11 16:46:24 +05:00 ===== S8 START: quiet-only O4a adaptation and adapt-test evaluation =====
+2026-12-11 16:46:24 +05:00 COMMAND: python src\adapt_o4a.py
+2026-12-11 16:46:33 +05:00 adapt-train: files=[1368547328, 1370042368, 1371471872, 1371893760, 1372643328, 1373261824, 1374068736, 1374294016, 1375191040, 1375825920, 1376526336, 1377345536, 1377759232, 1378111488, 1378967552, 1379434496, 1380335616, 1381076992] | pieces=720
+2026-12-11 16:46:33 +05:00 adapt-val: files=[1381666816, 1382043648, 1382952960, 1383297024, 1383841792, 1384742912] | pieces=240
+2026-12-11 16:46:33 +05:00 adapt-test: files=[1385213952, 1386373120, 1387175936, 1387339776, 1388380160, 1388662784] | pieces=240
+2026-12-11 16:46:33 +05:00 epoch  1 train 0.668862 validation 0.660430
+2026-12-11 16:46:33 +05:00 epoch  2 train 0.667531 validation 0.659658
+2026-12-11 16:46:33 +05:00 epoch  3 train 0.666719 validation 0.659097
+2026-12-11 16:46:33 +05:00 epoch  4 train 0.666143 validation 0.658724
+2026-12-11 16:46:33 +05:00 epoch  5 train 0.665731 validation 0.658453
+2026-12-11 16:46:33 +05:00 epoch  6 train 0.665426 validation 0.658265
+2026-12-11 16:46:33 +05:00 epoch  7 train 0.665201 validation 0.658126
+2026-12-11 16:46:33 +05:00 epoch  8 train 0.665027 validation 0.658011
+2026-12-11 16:46:33 +05:00 epoch  9 train 0.664875 validation 0.657935
+2026-12-11 16:46:33 +05:00 epoch 10 train 0.664765 validation 0.657850
+2026-12-11 16:46:33 +05:00 saved D:\LigoProject\runs\models\dense_173k_o4a_adapted.pt
+2026-12-11 16:46:33 +05:00 COMMAND: python src\eval_adapted.py
