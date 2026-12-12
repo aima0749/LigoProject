@@ -1,0 +1,5 @@
+Repository text scan — 2026-12-12
+
+Scanned source, configuration, documentation, notebooks, and tracked-style text files for common credential markers (API keys, passwords, tokens, GitHub tokens, and AWS access-key patterns) and user-profile absolute paths. The scan reported no matching file paths. Secret values, if any, were not printed.
+
+Binary arrays, model checkpoints, .git internals, and the virtual environment were excluded from text-pattern scanning. `data/`, `runs/models/`, `.venv/`, and Python cache paths remain intended local/ignored inputs; review Git tracking status before publication.
