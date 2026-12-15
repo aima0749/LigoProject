@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unsupervised Glitch Detection in LIGO Data</title>
+<meta name="description" content="Autoencoders versus simple baselines for unsupervised glitch scoring on LIGO Hanford strain data (O3a, O3b, O4a).">
+<meta name="color-scheme" content="dark light">
+<script>
+/* set theme before paint: saved choice, else system preference */
+(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}
+if(!t){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c1222'/%3E%3Cpath d='M3 17h6l3-9 4 17 3-13 2 5h8' fill='none' stroke='%232dd4bf' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+
+<nav class="top">
+  <div class="bar">
+    <a class="brand" href="#top" aria-label="LIGO Glitch Lab home">
+      <span class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="#03121a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h6l3-9 4 17 3-13 2 5h8"/></svg></span>
+      LIGO&nbsp;Glitch&nbsp;Lab
+    </a>
+    <div class="links" id="links">
+      <a href="#method">Method</a><a href="#playground">Try it</a><a href="#data">Data</a><a href="#results">Results</a><a href="#drift">Drift</a><a href="#injection">Injections</a><a href="#figures">Figures</a><a href="#team">Team</a>
+    </div>
+    <div class="tools">
+      <button class="iconbtn" id="theme" aria-label="Switch between light and dark mode" title="Light / dark mode">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="iconbtn menu" id="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="badge"><span class="pill">NEW</span> Hanford (H1) · O3a · O3b · O4a</div>
+        <h1>Finding <span class="grad">glitches</span> in gravitational-wave data, <span class="grad">without labels.</span></h1>
+        <p class="sub">Autoencoders trained only on quiet LIGO data rank unusual windows by reconstruction error. We test them against simple no-learning baselines across three observing runs.</p>
+        <div class="cta">
+          <a class="btn primary" href="#results">Explore the results <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn" href="#playground">Try the interactive demo</a>
+        </div>
+        <div class="chips"><span class="chip">Unsupervised</span><span class="chip">Time-separated splits</span><span class="chip">Frozen test protocol</span><span class="chip">Bootstrap 95% CIs</span></div>
+      </div>
+
+      <div class="console reveal d1" aria-label="Illustrative live detector console">
+        <div class="console-head">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span>H1 · strain monitor</span>
+          <span class="live"><i></i> SIMULATED</span>
+        </div>
+        <canvas id="hero-canvas"></canvas>
+        <div class="console-foot">
+          <div><small>Score</small><b id="c-score">0.31</b></div>
+          <div><small>Alarm level</small><b id="c-thr">0.88</b></div>
+          <div><small>Status</small><b id="c-state" class="okc">QUIET</b></div>
+        </div>
+        <p class="note-tiny">Illustration only: a toy signal, not output from the trained models.</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat reveal"><b data-count="0.968" data-dec="3">0.968</b><span>Dense AE AUROC on O3a (main in-band glitches)</span></div>
+      <div class="stat reveal d1"><b data-count="0.927" data-dec="3">0.927</b><span>Dense AE AUROC on O3b, the highest of all methods</span></div>
+      <div class="stat reveal d2"><b data-count="7627" data-dec="0">7,627</b><span>quiet windows used to train the models</span></div>
+      <div class="stat reveal d3"><b data-count="0" data-dec="0">0</b><span>glitch labels used during training</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
+
+<!-- ================= PROBLEM ================= -->
+<section id="problem">
+  <div class="wrap">
+    <p class="eyebrow reveal">The problem</p>
+    <h2 class="reveal">Glitches hide the signal you are looking for.</h2>
+    <p class="lead reveal">Short instrumental noise bursts can obscure real gravitational-wave data, and labelling them by hand takes scarce expert and volunteer time.</p>
+    <div class="bento">
+      <div class="card b2 reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <h3>Glitches</h3><p>Brief, non-astrophysical bursts in the detector output that can mimic or mask real signals.</p></div>
+      <div class="card b2 reveal d1">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div>
+        <h3>Labels are expensive</h3><p>Gravity Spy classifications exist for O1–O3b, but new observing runs bring new noise and new labelling work.</p></div>
+      <div class="card b2 reveal d2">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></div>
+        <h3>Our question</h3><p>Can a model trained only on quiet data rank unusual H1 windows well enough to help detector-characterisation teams?</p></div>
+      <div class="card b3 reveal">
+        <div class="big">0 labels</div><p>Models learn what <b>quiet</b> looks like from 7,627 training windows. Glitch labels are used only to measure performance, never to train.</p></div>
+      <div class="card b3 reveal d1">
+        <div class="big">3 runs</div><p>Evaluated on held-out O3a and O3b periods, then checked for drift on matched O3b and O4a quiet data.</p></div>
+    </div>
+    <div class="callout reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><div><b>Scope.</b> This is an anomaly-scoring heuristic for detector characterisation. It does not establish a gravitational-wave detection.</div></div>
+  </div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section id="method" class="band">
+  <div class="wrap">
+    <p class="eyebrow reveal">Method</p>
+    <h2 class="reveal">Learn what “quiet” looks like. Flag what doesn’t fit.</h2>
+    <p class="lead reveal">An autoencoder squeezes a window through a narrow bottleneck and tries to rebuild it. Trained only on quiet data, it rebuilds quiet windows well and glitches badly. That reconstruction error is the anomaly score.</p>
+
+    <div class="panel reveal">
+      <svg class="ae" viewBox="0 0 1100 250" role="img" aria-label="Autoencoder diagram: input window, encoder, latent code, decoder, reconstruction, error score">
+        <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="var(--a1)"/><stop offset="1" stop-color="var(--a4)"/></linearGradient></defs>
+        <!-- input -->
+        <rect class="box" x="20" y="70" width="130" height="110" rx="14"/>
+        <path d="M34 125 q8-30 16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="var(--a2)" stroke-width="2"/>
+        <text class="t" x="85" y="205" text-anchor="middle">Strain window</text><text x="85" y="223" text-anchor="middle">input</text>
+        <!-- encoder -->
+        <polygon class="box" points="215,60 355,95 355,155 215,190"/><text class="t" x="285" y="130" text-anchor="middle">Encoder</text>
+        <text x="285" y="223" text-anchor="middle">compress</text>
+        <!-- latent -->
+        <rect class="box" x="420" y="95" width="90" height="60" rx="14" style="stroke:var(--a1)"/><text class="t" x="465" y="130" text-anchor="middle">Latent</text>
+        <text x="465" y="223" text-anchor="middle">small code</text>
+        <!-- decoder -->
+        <polygon class="box" points="575,95 715,60 715,190 575,155"/><text class="t" x="645" y="130" text-anchor="middle">Decoder</text>
+        <text x="645" y="223" text-anchor="middle">rebuild</text>
+        <!-- recon -->
+        <rect class="box" x="780" y="70" width="130" height="110" rx="14"/>
+        <path d="M794 125 q8-22 16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="var(--a3)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text class="t" x="845" y="205" text-anchor="middle">Reconstruction</text><text x="845" y="223" text-anchor="middle">output</text>
+        <!-- score -->
+        <rect x="975" y="85" width="105" height="80" rx="16" fill="url(#g1)"/>
+        <text x="1027" y="120" text-anchor="middle" style="fill:#03121a;font-weight:700;font-size:15px">Error</text>
+        <text x="1027" y="142" text-anchor="middle" style="fill:#03121a;font-size:12px">= anomaly score</text>
+        <!-- flows -->
+        <g stroke="var(--a1)" stroke-width="2" fill="none" class="flow"><path d="M150 125h60"/><path d="M355 125h60"/><path d="M510 125h60"/><path d="M715 125h60"/><path d="M910 125h60"/></g>
+      </svg>
+    </div>
+
+    <div class="steps" style="margin-top:28px">
+      <div class="step reveal"><h3>Prepare</h3><p>GWOSC H1 strain plus Gravity Spy labels become quiet windows and spectrogram pictures.</p></div>
+      <div class="step reveal d1"><h3>Split by time</h3><p>Train, validation and held-out O3 periods never overlap in time.</p></div>
+      <div class="step reveal d2"><h3>Train</h3><p>Autoencoders learn from quiet training data only.</p></div>
+      <div class="step reveal d3"><h3>Score</h3><p>Reconstruction error per window, compared with simple baselines.</p></div>
+      <div class="step reveal"><h3>Stress-test</h3><p>Drift, seeds, adaptation and simulated merger injections.</p></div>
+    </div>
+
+    <div class="g2" style="margin-top:28px">
+      <div class="card reveal"><h3>Learned models</h3>
+        <ul class="clean"><li><b>Dense AE</b> on strain slices, scored by max or top-5 mean</li><li><b>Conv1D AE</b> on strain slices</li><li><b>Picture CNN</b> autoencoder on spectrogram images</li></ul></div>
+      <div class="card reveal d1"><h3>No-learning baselines</h3>
+        <ul class="clean"><li><b>Simple picture score:</b> mean squared standardised pixel value</li><li><b>Strain energy:</b> mean squared standardised strain value (max or top-5)</li></ul>
+        <p style="margin-top:12px">Every learned score is compared with the applicable baseline on the same samples.</p></div>
+    </div>
+    <div class="callout reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Frozen protocol.</b> The original models, alarm levels and O3 test results are frozen. The test data was opened once, on 7 December 2026. Later analyses are post-hoc and do not tune those models.</div></div>
+  </div>
+</section>
+
+<!-- ================= PLAYGROUND ================= -->
+<section id="playground">
+  <div class="wrap">
+    <p class="eyebrow reveal">Interactive demo</p>
+    <h2 class="reveal">Try a glitch. Watch the error rise.</h2>
+    <p class="lead reveal">A toy autoencoder that has only ever “seen” quiet, coloured noise. Inject a disturbance and see why its reconstruction error crosses the alarm level.</p>
+    <div class="panel reveal">
+      <div class="pg">
+        <div class="pg-side">
+          <div class="field"><label>Inject into the window</label>
+            <div class="opts" id="pg-kind">
+              <button class="opt on" data-k="none">Nothing (quiet)</button>
+              <button class="opt" data-k="blip">Blip glitch</button>
+              <button class="opt" data-k="chirp">Merger-like chirp</button>
+              <button class="opt" data-k="scatter">Slow scatter</button>
+            </div></div>
+          <div class="field"><label>Strength <span id="pg-amp-v">3.0</span></label><input type="range" id="pg-amp" min="0.5" max="8" step="0.1" value="3"></div>
+          <div class="field"><label>Alarm strictness <span id="pg-thr-v">1.00×</span></label><input type="range" id="pg-thr" min="0.6" max="1.8" step="0.02" value="1"></div>
+          <div class="field"><label>Reconstruction error <span id="pg-score-v">0.00</span></label>
+            <div class="meter"><i id="pg-bar"></i><u id="pg-mark"></u></div>
+            <div class="verdict ok" id="pg-verdict">Quiet</div></div>
+          <button class="btn" id="pg-new" style="justify-content:center">New noise sample</button>
+        </div>
+        <div>
+          <canvas class="pg-canvas" id="pg-canvas"></canvas>
+          <div class="pg-legend"><span><i style="background:var(--a2)"></i>Input window</span><span><i style="background:var(--a4)"></i>Autoencoder reconstruction</span><span><i style="background:var(--bad)"></i>Residual (error)</span></div>
+        </div>
+      </div>
+      <div class="takeaway"><b>How to read it:</b> the toy “autoencoder” only reproduces smooth, quiet-like structure. A sharp blip or a chirp leaves a large residual, so its score jumps above the alarm level. This is an illustration of the idea, not output from the trained models.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DATA ================= -->
+<section id="data" class="band">
+  <div class="wrap">
+    <p class="eyebrow reveal">Data</p>
+    <h2 class="reveal">Public data, strict time separation.</h2>
+    <p class="lead reveal">Strain comes from GWOSC (Hanford H1). Glitch labels come from Gravity Spy O1–O3b. Both are released under CC BY 4.0.</p>
+    <div class="g2">
+      <div class="panel reveal"><div class="panel-head"><div><h3>Prepared split sizes</h3><p>Rows per split, from the metadata CSVs</p></div></div><div class="chart" id="chart-splits"></div></div>
+      <div class="card reveal d1"><h3>What each split is for</h3>
+        <ul class="clean">
+          <li><code>train</code>: quiet windows the models learn from</li>
+          <li><code>val</code> / <code>valg</code>: quiet and glitch validation, used to set alarm levels</li>
+          <li><code>test_o3a</code>, <code>test_o3b</code>: held-out O3 periods with labelled glitches</li>
+          <li><code>o3b_matched</code>, <code>o4a</code>: quiet-background checks for drift</li>
+        </ul>
+        <p style="margin-top:16px">The data arrays are local inputs and are not included in the repository. Rebuild them with the preparation notebooks.</p>
+        <p><a href="https://zenodo.org/records/5649212" target="_blank" rel="noopener">Gravity Spy on Zenodo ↗</a> &nbsp;·&nbsp; <a href="https://gwosc.org/acknowledgement/" target="_blank" rel="noopener">GWOSC acknowledgement ↗</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section id="results">
+  <div class="wrap">
+    <p class="eyebrow reveal">Main results</p>
+    <h2 class="reveal">Autoencoders lead on O3b. Strain energy is hard to beat on O3a.</h2>
+    <p class="lead reveal">Main in-band glitches on the frozen O3 test sets. Whiskers show the saved 95% bootstrap intervals. Hover any bar for details.</p>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><h3 id="res-title">AUROC by method</h3><p id="res-sub">Higher is better · 0.5 is chance</p></div>
+        <div class="seg" id="res-seg"><button class="on" data-m="auroc">AUROC</button><button data-m="flagged">Flagged at alarm</button></div>
+      </div>
+      <div class="chart" id="chart-auroc"></div>
+      <div class="legend" id="leg-auroc"></div>
+      <div class="takeaway"><b>Reading it:</b> Dense and Conv1D autoencoders score about 0.93 on O3b, ahead of the simple picture score (0.881) and strain energy (0.879). On O3a, strain energy (0.973) is competitive with the dense AE (0.968). Flagged fractions use each method’s own frozen validation alarm.</div>
+    </div>
+
+    <div class="g2" style="margin-top:18px;align-items:start">
+      <div class="panel reveal"><div class="panel-head"><div><h3>Leaderboard</h3><p>Main in-band AUROC (95% CI) · source <code>final_test_results.csv</code></p></div>
+        <div class="seg" id="lb-seg"><button class="on" data-v="O3b">O3b</button><button data-v="O3a">O3a</button></div></div>
+        <div class="scroll"><table class="tbl" id="tbl-main"></table></div></div>
+      <div class="panel reveal d1"><div class="panel-head"><div><h3>Where each method works</h3><p>AUROC by glitch group · low-frequency glitches fall below the models’ frequency band</p></div></div>
+        <div class="scroll"><div class="heat" id="heat"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DRIFT ================= -->
+<section id="drift" class="band">
+  <div class="wrap">
+    <p class="eyebrow reveal">Drift &amp; robustness</p>
+    <h2 class="reveal">Do the alarms still hold on later, quieter data?</h2>
+    <p class="lead reveal">False alarms on quiet data from later periods. Dense-max rises on matched O3b and O4a, while strain energy stays near zero.</p>
+    <div class="panel reveal">
+      <div class="panel-head"><div><h3>Quiet-background false-alarm rate</h3><p>Share of quiet windows flagged at each method’s frozen alarm · lower is better</p></div></div>
+      <div class="chart" id="chart-far"></div>
+      <div class="legend" id="leg-far"></div>
+    </div>
+    <div class="g2" style="margin-top:18px">
+      <div class="panel reveal"><div class="panel-head"><div><h3>O4a alarm reset</h3><p>Frozen threshold vs. leave-one-source-file-out reset</p></div></div><div class="chart" id="chart-reset"></div>
+        <div class="takeaway">Dense-max drops from <b>5.9%</b> to <b>1.25%</b> false alarms when the alarm is reset (95% interval 0.25–2.58%).</div></div>
+      <div class="panel reveal d1"><div class="panel-head"><div><h3>O4a adaptation <span class="chip" style="vertical-align:middle">post-hoc</span></h3><p>Dense-max false-alarm rate · 6 source files, wide intervals</p></div></div><div class="chart" id="chart-adapt"></div>
+        <div class="takeaway">Adapted model: <b>2.9%</b> vs. <b>5.4%</b> frozen. Read conclusions from these recorded comparisons, not from training loss.</div></div>
+    </div>
+    <div class="g2" style="margin-top:18px">
+      <div class="card reveal"><h3>Seed robustness</h3><div class="scroll"><table class="tbl" id="tbl-seeds"></table></div><p style="margin-top:14px">The frozen model remains the reported model.</p></div>
+      <div class="card reveal d1"><h3>Class-mix drift</h3><div class="scroll"><table class="tbl" id="tbl-mix"></table></div><p style="margin-top:14px">Dense-max AUROC, with and without Scattered_Light glitches.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INJECTION ================= -->
+<section id="injection">
+  <div class="wrap">
+    <p class="eyebrow reveal">Simulated injections</p>
+    <h2 class="reveal">How loud must a merger be before it gets flagged?</h2>
+    <p class="lead reveal">Ripple-generated BBH, NSBH and BNS waveforms are added to quiet background at a proxy SNR. The zero-signal point is the baseline false-alarm level.</p>
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><h3>Flagged fraction vs. proxy SNR</h3><p>Click legend items to show or hide methods</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="seg" id="inj-wf"><button class="on" data-v="BBH">BBH</button><button data-v="NSBH">NSBH</button><button data-v="BNS">BNS</button></div>
+          <div class="seg" id="inj-per"><button class="on" data-v="O3b matched">O3b matched</button><button data-v="O4a">O4a</button></div>
+        </div>
+      </div>
+      <div class="chart" id="chart-inj"></div>
+      <div class="legend" id="leg-inj"></div>
+      <div class="takeaway" id="inj-take"></div>
+    </div>
+    <div class="callout reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><div><b>Not a detection claim.</b> This is a simulated-signal response test using an SNR proxy, representative noise curves and selected background files, not a real-event detection.</div></div>
+  </div>
+</section>
+
+<!-- ================= JOURNEY ================= -->
+<section id="journey" class="band">
+  <div class="wrap">
+    <p class="eyebrow reveal">Project journey</p>
+    <h2 class="reveal">What we tried, including what didn’t work.</h2>
+    <p class="lead reveal">Taken from the project’s decision log. Dead ends are part of the record.</p>
+    <div class="g2" style="align-items:start">
+      <div class="timeline">
+        <div class="tl reveal"><time>27 NOV 2026</time><h4>First training runs</h4><p>CNN tuning stopped: every variant scored 0.88 validation AUROC against 0.91 for the simple picture score.</p></div>
+        <div class="tl reveal"><time>30 NOV 2026</time><h4>Final models chosen before any test look</h4><p>Dense and Conv1D tuning stopped (validation AUROC 0.95–0.97, differences within noise). Dense 173k, Conv1D, CNN and both baselines frozen.</p></div>
+        <div class="tl neg reveal"><time>30 NOV 2026 · DEAD END</time><h4>Density on latent codes dropped</h4><p>A Gaussian on training codes scored 0.82 vs 0.96 for plain reconstruction error. An LSTM autoencoder also failed to train.</p></div>
+        <div class="tl reveal"><time>7 DEC 2026</time><h4>Frozen O3 test sets opened once</h4><p>Results recorded and never re-run or used to tune models.</p></div>
+      </div>
+      <div class="timeline">
+        <div class="tl reveal"><time>8 DEC 2026</time><h4>Simulated injection pilot</h4><p>Post-hoc BBH, NSBH and BNS injections on matched O3b and O4a quiet data.</p></div>
+        <div class="tl reveal"><time>11 DEC 2026</time><h4>Seed check and O4a adaptation</h4><p>Rules were declared before training. Two extra seeds and a quiet-only O4a adaptation were evaluated, with the frozen model kept as the reference.</p></div>
+        <div class="tl neg reveal"><time>11 DEC 2026 · DEAD END</time><h4>O4a labelled evaluation not possible</h4><p>The Gravity Spy database query failed and public vote files had no GPS times, so O4a results are quiet-background and injection only.</p></div>
+        <div class="tl reveal"><time>12 DEC 2026</time><h4>Reports and figures finalised</h4><p>Tables, figures and summary regenerated from saved CSVs; every number cites its source file.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FIGURES ================= -->
+<section id="figures">
+  <div class="wrap">
+    <p class="eyebrow reveal">Figure gallery</p>
+    <h2 class="reveal">Report figures.</h2>
+    <p class="lead reveal">Generated by <code>src/make_figures.py</code>. Click any figure to enlarge.</p>
+    <div class="filters seg" id="fig-filter" style="margin-bottom:24px"><button class="on" data-v="all">All</button><button data-v="main">Main results</button><button data-v="drift">Drift</button><button data-v="inj">Injections</button><button data-v="post">Post-hoc</button></div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<!-- ================= LIMITS + FAQ ================= -->
+<section id="faq" class="band">
+  <div class="wrap">
+    <p class="eyebrow reveal">Limitations &amp; FAQ</p>
+    <h2 class="reveal">Honest limits, plain answers.</h2>
+    <div style="max-width:880px;margin-top:30px">
+      <details class="reveal" open><summary>What are the main limitations?</summary><div class="body"><ul class="clean">
+        <li>No O4 glitch labels were available, so O4a results are quiet-only.</li>
+        <li>Windows from the same file are related, so file-cluster intervals are slightly narrow.</li>
+        <li>Injections use an SNR proxy and representative noise curves, not a full raw-strain pipeline.</li>
+        <li>Low-frequency and rare glitch groups have small samples.</li>
+        <li>Adaptation rests on six source files, so its intervals are wide.</li></ul></div></details>
+      <details class="reveal"><summary>What is AUROC?</summary><div class="body">The chance that a randomly chosen glitch gets a higher anomaly score than a randomly chosen quiet window. 1.0 is perfect ranking and 0.5 is a coin flip.</div></details>
+      <details class="reveal"><summary>What does “flagged at the frozen alarm” mean?</summary><div class="body">Each method has an alarm level fixed from quiet validation data before testing. “Flagged” is the share of glitches whose score exceeds that level. Methods use different alarm levels, so compare AUROC first.</div></details>
+      <details class="reveal"><summary>What is the “proxy SNR”?</summary><div class="body">A stand-in for signal loudness in the simulated injections. It lets us compare how loud a simulated merger must be before each method flags it. It is not a calibrated detector SNR.</div></details>
+      <details class="reveal"><summary>Why does simple strain energy do so well on O3a?</summary><div class="body">Many in-band glitches are simply loud. A plain energy score captures that, which is exactly why it is a useful baseline. The autoencoders pull ahead on O3b and respond more strongly to simulated mergers at the tested amplitude.</div></details>
+      <details class="reveal"><summary>What would you do next?</summary><div class="body"><ul class="clean"><li>Obtain validated O4 labels through Gravity Spy database access.</li><li>Fine-tune on O4 only with an independent labelled test set.</li><li>Build a full raw-strain injection pipeline with file-specific noise estimation.</li><li>Add more seeds and independent source files, and complete a literature-based novelty check.</li></ul></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section id="team">
+  <div class="wrap">
+    <p class="eyebrow reveal">The team</p>
+    <h2 class="reveal">Built by three students.</h2>
+    <p class="lead reveal">Course project supervised by Dr. Sohail Iqbal.</p>
+    <div class="g3">
+      <div class="card person reveal"><div class="avatar" style="background:linear-gradient(135deg,#14b8a6,#0ea5e9)">TA</div><h3>Tatheer Aima Naqvi</h3><span class="muted">Team member</span><br><span class="cms"><small>CMS ID</small>542154</span></div>
+      <div class="card person reveal d1"><div class="avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">SA</div><h3>Simrah Ahmed</h3><span class="muted">Team member</span><br><span class="cms"><small>CMS ID</small>544211</span></div>
+      <div class="card person reveal d2"><div class="avatar" style="background:linear-gradient(135deg,#a855f7,#ec4899)">ZS</div><h3>Zainab Saghir</h3><span class="muted">Team member</span><br><span class="cms"><small>CMS ID</small>550883</span></div>
+    </div>
+    <div class="card reveal sup"><div class="avatar" style="background:linear-gradient(135deg,#334155,#64748b)">SI</div><div><h3>Dr. Sohail Iqbal</h3><span class="muted">Course instructor and project supervisor</span></div></div>
+
+    <div class="card reveal" style="margin-top:18px"><h3>Rebuild the tables and figures</h3>
+<pre>python src/make_report_tables.py
+python src/make_figures.py
+python src/make_summary.py</pre>
+      <p>Data arrays and frozen checkpoints are local and not in the repository; see <code>docs/PROJECT_GUIDE.md</code>. Do not pass <code>--run-test</code> or <code>--again</code> to <code>final_eval.py</code>.</p></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="cta-band reveal">
+    <h2>See the numbers behind every claim.</h2>
+    <p class="lead">Every value on this page comes from the project’s saved CSV files.</p>
+    <div class="cta"><a class="btn primary" href="#results">Back to results</a><a class="btn" href="#top">Return to top</a></div>
+  </div>
+</div>
+
+<footer><div class="wrap"><span>Unsupervised Glitch Detection in LIGO Data · provisional title</span><span>Data: GWOSC &amp; Gravity Spy, CC BY 4.0</span></div></footer>
+
+<button class="iconbtn" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div id="lightbox"><div><img alt=""><p></p></div></div>
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
