@@ -1,0 +1,9 @@
+server {
+  listen ${PORT};
+  root /usr/share/nginx/html;
+  index index.html;
+  gzip on;
+  gzip_types text/css application/javascript image/svg+xml;
+  location / { try_files $uri $uri/ /index.html; }
+  location ~* \.(png|css|js)$ { expires 1h; }
+}
