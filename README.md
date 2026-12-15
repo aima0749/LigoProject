@@ -10,9 +10,9 @@ Course project for Dr. Sohail Iqbal. Team members should confirm their contribut
 
 | Member | Registration | Contribution |
 |---|---|---|
-| Tatheer Aima Naqvi | 542154 | [ROLE] |
-| Simrah Ahmed | [REG NO.] | [ROLE] |
-| Zainab Saghir | [REG NO.] | [ROLE] |
+| Tatheer Aima Naqvi | 542154 | Data and Measurement |
+| Simrah Ahmed | 544211 | Models and Training |
+| Zainab Saghir | 550883 |  Drift, Injection and Reporting |
 
 ## Problem and users
 
@@ -167,6 +167,8 @@ The current labeled glitch data is from O1â€“O3b; obtaining validated label
 - [GWOSC data and acknowledgement guidance](https://gwosc.org/acknowledgement/), CC BY 4.0; [GWAK 2.0 public repository](https://github.com/ML4GW/gwak), MIT licensed.
 - External libraries include NumPy, pandas, SciPy, scikit-learn, Matplotlib, PyTorch, JAX, Astropy, Requests, Ripple, GWpy, and GWOSC. Their authors retain their respective rights and licenses.
 - **Our work:** preparing the project-specific splits and scoring inputs, implementing the dense/Conv1D/CNN autoencoders and simple baselines, choosing and freezing validation alarms, running the recorded evaluations and analyses, and writing the report tools. We use external data and libraries with attribution; we do not claim to have implemented GWAK.
+
+- **Live Demo:** https://ligo-project-livid.vercel.app/
 
 ## Licence
 
